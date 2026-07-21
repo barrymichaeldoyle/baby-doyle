@@ -10,7 +10,7 @@ export default function NotFound() {
       <p className="text-slate-600">This page doesn&apos;t exist. Let&apos;s get you back.</p>
       <Link
         href="/"
-        className="min-h-12 rounded-full bg-baby-500 px-6 py-3 text-base font-bold text-white shadow-md hover:bg-baby-600"
+        className="min-h-12 rounded-full bg-baby-600 px-6 py-3 text-base font-bold text-white shadow-md hover:bg-baby-700"
       >
         Back to Baby Doyle
       </Link>

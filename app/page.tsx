@@ -29,7 +29,7 @@ export default function Home() {
 
       <footer className="flex flex-col items-center gap-3 pb-4 text-center">
         <Donate />
-        <p className="text-xs text-slate-400">Can&apos;t wait to meet you, little Doylie 💙</p>
+        <p className="text-xs text-slate-500">Can&apos;t wait to meet you, little Doylie 💙</p>
       </footer>
     </main>
   );

@@ -11,6 +11,7 @@
   --color-baby-400: #60a5fa;
   --color-baby-500: #3b82f6;
   --color-baby-600: #2563eb;
+  --color-baby-700: #1d4ed8;
 }
 
 :root {
@@ -34,6 +35,14 @@ body {
 /* Tailwind v4 defaults buttons to cursor:default; restore the pointer. */
 button:not(:disabled) {
   cursor: pointer;
+}
+
+/* Clear, on-brand keyboard focus indicator (inputs style their own). */
+button:focus-visible,
+a:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--color-baby-600);
+  outline-offset: 2px;
 }
 
 /* Gentle drift for decorative clouds. */

@@ -202,7 +202,7 @@ export function PredictionForm() {
             <button
               type="submit"
               disabled={looking}
-              className="min-h-14 rounded-full bg-baby-500 px-6 py-4 text-lg font-extrabold text-white shadow-md transition-colors hover:bg-baby-600 disabled:opacity-60"
+              className="min-h-14 rounded-full bg-baby-600 px-6 py-4 text-lg font-extrabold text-white shadow-md transition-colors hover:bg-baby-700 disabled:opacity-60"
             >
               {looking ? "Checking…" : "Continue"}
             </button>
@@ -298,7 +298,7 @@ export function PredictionForm() {
             <button
               type="submit"
               disabled={submitting}
-              className="min-h-14 rounded-full bg-baby-500 px-6 py-4 text-lg font-extrabold text-white shadow-md transition-colors hover:bg-baby-600 disabled:opacity-60"
+              className="min-h-14 rounded-full bg-baby-600 px-6 py-4 text-lg font-extrabold text-white shadow-md transition-colors hover:bg-baby-700 disabled:opacity-60"
             >
               {submitting ? "Saving…" : foundExisting ? "Update my guess" : "Submit my guess 💙"}
             </button>

@@ -12,7 +12,7 @@ export default function Error({ reset }: { error: Error; reset: () => void }) {
       <button
         type="button"
         onClick={reset}
-        className="min-h-12 rounded-full bg-baby-500 px-6 py-3 text-base font-bold text-white shadow-md hover:bg-baby-600"
+        className="min-h-12 rounded-full bg-baby-600 px-6 py-3 text-base font-bold text-white shadow-md hover:bg-baby-700"
       >
         Try again
       </button>

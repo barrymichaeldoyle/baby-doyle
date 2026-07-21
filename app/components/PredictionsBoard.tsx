@@ -71,7 +71,7 @@ export function PredictionsBoard() {
       </div>
 
       {predictions === undefined ? (
-        <p className="py-8 text-center text-slate-400">Loading the board…</p>
+        <p className="py-8 text-center text-slate-500">Loading the board…</p>
       ) : count === 0 ? (
         <p className="py-8 text-center text-slate-500">
           No guesses yet. Be the first! <span aria-hidden>🎉</span>
@@ -107,14 +107,14 @@ export function PredictionsBoard() {
                 );
               })}
             </div>
-            <div className="mt-1 flex text-[10px] font-bold uppercase tracking-wide text-slate-400">
+            <div className="mt-1 flex text-[10px] font-bold uppercase tracking-wide text-slate-500">
               {monthSegments.map((s) => (
                 <span key={s.month} style={{ width: `${(s.days / overviewDays.length) * 100}%` }}>
                   {s.label}
                 </span>
               ))}
             </div>
-            <p className="mt-1.5 text-center text-[11px] text-slate-400">
+            <p className="mt-1.5 text-center text-[11px] text-slate-500">
               <span className="mr-1 inline-block h-2 w-0.5 translate-y-px rounded bg-pink-300" />
               due date (9 Sep)
             </p>

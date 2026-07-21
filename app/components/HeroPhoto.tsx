@@ -41,6 +41,7 @@ export function HeroPhoto({
           alt={alt}
           width={160}
           height={160}
+          fetchPriority="high"
           decoding="async"
           onLoad={() => setLoaded(true)}
           onError={() => setFailed(true)}
