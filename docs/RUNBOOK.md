@@ -40,20 +40,25 @@ moment, so there's no reason to wait for it.
 
 3. **Import the repo in Vercel** (vercel.com → New Project → pick the repo).
 
-4. **Set Vercel environment variables** (Project → Settings → Environment
-   Variables), for Production:
-   - `NEXT_PUBLIC_CONVEX_URL` = the prod Convex URL from step 2
+4. **Wire Convex auto-deploy** (already set up in `vercel.json`): the Vercel
+   build runs `convex deploy` before `next build` whenever a `CONVEX_DEPLOY_KEY`
+   is present, so every production push keeps prod functions in sync. To enable:
+   - Convex dashboard → Project → **Settings → Generate a Production deploy key**.
+   - Vercel → Project → **Settings → Environment Variables** → add
+     `CONVEX_DEPLOY_KEY` = that key, **scoped to Production only**.
+   - Without the key the build falls back to a plain `next build` (so previews
+     and the very first deploy never break); Convex just won't auto-deploy until
+     the key is set. Deploy Convex manually with `npx convex deploy` until then.
+
+5. **Set the remaining Vercel environment variables** (Production):
+   - `NEXT_PUBLIC_CONVEX_URL` = the prod Convex URL from step 2. (With the deploy
+     key set, `convex deploy` also injects this into the build automatically.)
    - `NEXT_PUBLIC_SITE_URL` = the public URL, e.g. `https://baby.barrymichaeldoyle.com`
      (or the `*.vercel.app` URL for now). Used for the social share image.
-   - Convex's Vercel integration can also set the Convex URL for you.
 
-5. **Deploy.** Open the URL on a phone and sanity-check: hero, countdown, submit
+6. **Deploy.** Open the URL on a phone and sanity-check: hero, countdown, submit
    a test guess, see it on the board. Then clear test data (see §G) once you're
    happy, so everyone starts from a clean board.
-
-> **Tip:** Convex has an official Vercel integration that wires
-> `CONVEX_DEPLOY_KEY` so `npx convex deploy` runs as part of the Vercel build.
-> Optional, but it keeps prod functions in sync automatically on every push.
 
 ### Point baby.barrymichaeldoyle.com at Vercel
 
