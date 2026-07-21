@@ -44,7 +44,6 @@ export function PredictionsBoard() {
     }
     return out;
   }, [days]);
-  const dueIndex = overviewDays.findIndex((d) => d.key === dueKey);
 
   // Month labels under the histogram, sized to each month's share of the window.
   const monthSegments = useMemo(() => {
@@ -83,21 +82,27 @@ export function PredictionsBoard() {
           {/* At-a-glance histogram across the whole window. Decorative: the
               tappable list below carries the same data accessibly. */}
           <div className="mb-5" aria-hidden>
-            <div className="relative flex h-20 items-end gap-px">
-              {dueIndex >= 0 && (
-                <div
-                  className="pointer-events-none absolute inset-y-0 z-10 w-0.5 -translate-x-1/2 rounded bg-pink-300"
-                  style={{ left: `${((dueIndex + 0.5) / overviewDays.length) * 100}%` }}
-                />
-              )}
+            <div className="flex h-20 items-end gap-px border-b-2 border-baby-100">
               {overviewDays.map((d) => {
                 const isDue = d.key === dueKey;
-                const h = d.count === 0 ? 6 : Math.max(22, (d.count / maxCount) * 100);
-                const color = d.count === 0 ? "bg-baby-100" : isDue ? "bg-pink-400" : "bg-baby-400";
+                // Empty days are a quiet baseline. The due date always shows a
+                // pink tick (a small nub with no guesses, a full bar with them).
+                if (d.count === 0) {
+                  return isDue ? (
+                    <div
+                      key={d.key}
+                      className="flex-1 rounded-t bg-pink-300"
+                      style={{ height: "12%" }}
+                    />
+                  ) : (
+                    <div key={d.key} className="flex-1" />
+                  );
+                }
+                const h = Math.max(20, (d.count / maxCount) * 100);
                 return (
                   <div
                     key={d.key}
-                    className={`flex-1 rounded-t ${color}`}
+                    className={`flex-1 rounded-t ${isDue ? "bg-pink-400" : "bg-baby-400"}`}
                     style={{ height: `${h}%` }}
                   />
                 );
