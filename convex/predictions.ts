@@ -44,7 +44,7 @@ export const submitPrediction = mutation({
       args.guessedAt < MIN_GUESS ||
       args.guessedAt > MAX_GUESS
     ) {
-      throw new Error("That date is out of range. Pick a day between August and October 2026.");
+      throw new Error("That date is out of range. Pick a day between 1 Aug and 20 Sep 2026.");
     }
 
     const now = Date.now();

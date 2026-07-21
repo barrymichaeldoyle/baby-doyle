@@ -59,13 +59,13 @@ describe("submitPrediction", () => {
     ).rejects.toThrow(/valid email/i);
   });
 
-  test("rejects an out-of-range guess", async () => {
+  test("rejects an out-of-range guess (past the 20 Sep cap)", async () => {
     const t = setup();
     await expect(
       t.mutation(api.predictions.submitPrediction, {
         name: "X",
         email: "x@y.com",
-        guessedAt: Date.parse("2027-01-01T00:00:00+02:00"),
+        guessedAt: Date.parse("2026-09-21T00:00:00+02:00"),
       }),
     ).rejects.toThrow(/out of range/i);
   });

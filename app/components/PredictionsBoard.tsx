@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { config } from "@/src/config";
+import { config, GUESS_MAX_DATE, GUESS_MIN_DATE } from "@/src/config";
 import { formatSast, formatSastDate, sastDayKey } from "../lib/time";
 
 type Guess = { id: string; name: string; guessedAt: number };
@@ -32,26 +32,38 @@ export function PredictionsBoard() {
 
   const maxCount = days.reduce((m, d) => Math.max(m, d.guesses.length), 0);
 
-  // Every day across the whole Aug–Oct window, for the at-a-glance histogram.
+  // Every day across the guess window, for the at-a-glance histogram.
   const overviewDays = useMemo(() => {
     const counts = new Map(days.map((d) => [d.key, d.guesses.length]));
-    const start = Date.parse("2026-08-01T00:00:00+02:00");
-    const end = Date.parse("2026-10-31T00:00:00+02:00");
-    const out: { key: string; count: number }[] = [];
+    const start = Date.parse(`${GUESS_MIN_DATE}T00:00:00+02:00`);
+    const end = Date.parse(`${GUESS_MAX_DATE}T00:00:00+02:00`);
+    const out: { key: string; ms: number; count: number }[] = [];
     for (let ms = start; ms <= end; ms += 86_400_000) {
       const key = sastDayKey(ms);
-      out.push({ key, count: counts.get(key) ?? 0 });
+      out.push({ key, ms, count: counts.get(key) ?? 0 });
     }
     return out;
   }, [days]);
   const dueIndex = overviewDays.findIndex((d) => d.key === dueKey);
+
+  // Month labels under the histogram, sized to each month's share of the window.
+  const monthSegments = useMemo(() => {
+    const segs: { month: string; label: string; days: number }[] = [];
+    for (const d of overviewDays) {
+      const month = d.key.slice(0, 7); // "2026-08"
+      const last = segs[segs.length - 1];
+      if (last && last.month === month) last.days += 1;
+      else segs.push({ month, label: formatSastDate(d.ms).split(" ")[2], days: 1 });
+    }
+    return segs;
+  }, [overviewDays]);
 
   const [selected, setSelected] = useState<string | null>(null);
   const count = predictions?.length ?? 0;
 
   return (
     <section className="rounded-3xl bg-white/90 p-6 shadow-sm ring-1 ring-baby-100">
-      <div className="mb-1 flex items-baseline justify-between">
+      <div className="mb-4 flex items-baseline justify-between">
         <h2 className="text-xl font-extrabold text-slate-800">The guesses so far</h2>
         {predictions && (
           <span className="text-sm font-bold text-baby-600">
@@ -59,9 +71,6 @@ export function PredictionsBoard() {
           </span>
         )}
       </div>
-      <p className="mb-4 text-sm text-slate-500">
-        Tap a day to see who picked it. <span aria-hidden>💙</span>
-      </p>
 
       {predictions === undefined ? (
         <p className="py-8 text-center text-slate-400">Loading the board…</p>
@@ -95,15 +104,21 @@ export function PredictionsBoard() {
               })}
             </div>
             <div className="mt-1 flex text-[10px] font-bold uppercase tracking-wide text-slate-400">
-              <span style={{ width: `${(31 / 92) * 100}%` }}>Aug</span>
-              <span style={{ width: `${(30 / 92) * 100}%` }}>Sep</span>
-              <span style={{ width: `${(31 / 92) * 100}%` }}>Oct</span>
+              {monthSegments.map((s) => (
+                <span key={s.month} style={{ width: `${(s.days / overviewDays.length) * 100}%` }}>
+                  {s.label}
+                </span>
+              ))}
             </div>
             <p className="mt-1.5 text-center text-[11px] text-slate-400">
               <span className="mr-1 inline-block h-2 w-0.5 translate-y-px rounded bg-pink-300" />
               due date (9 Sep)
             </p>
           </div>
+
+          <p className="mb-3 text-sm text-slate-500">
+            Tap a day below to see who picked it <span aria-hidden>💙</span>
+          </p>
 
           <ul className="flex flex-col gap-1.5">
             {days.map((day) => {

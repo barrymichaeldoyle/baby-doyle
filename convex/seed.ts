@@ -31,8 +31,8 @@ const SEED: [string, string][] = [
   ["Ryan", "2026-08-31T23:50"],
   ["Zoe", "2026-09-03T08:00"],
   ["Liam", "2026-09-18T10:20"],
-  ["Olivia", "2026-09-22T15:00"],
-  ["Noah", "2026-10-02T09:45"],
+  ["Olivia", "2026-09-19T15:00"],
+  ["Noah", "2026-09-20T09:45"],
 ];
 
 async function clearDemo(ctx: MutationCtx) {

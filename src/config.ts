@@ -20,6 +20,12 @@ export type BirthInfo = {
   photoSrc: string;
 };
 
+// Sanity window for a guessed date (SAST, YYYY-MM-DD). Bounds the date picker
+// and the board's histogram. The server enforces the same window in
+// convex/constants.ts (keep them in sync).
+export const GUESS_MIN_DATE = "2026-08-01";
+export const GUESS_MAX_DATE = "2026-09-20"; // the baby won't come later than this
+
 export const config = {
   /** Due date (YYYY-MM-DD, interpreted in SAST). Drives the countdown. */
   dueDate: "2026-09-09",

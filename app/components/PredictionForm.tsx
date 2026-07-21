@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { config } from "@/src/config";
+import { config, GUESS_MAX_DATE, GUESS_MIN_DATE } from "@/src/config";
 import { burstConfetti } from "../lib/confetti";
 import { formatSast, sastInputToUtcMs, utcMsToInputs } from "../lib/time";
 
@@ -233,7 +233,7 @@ export function PredictionForm() {
                 className="mb-4 rounded-2xl bg-baby-50 px-4 py-2 text-sm font-semibold text-baby-600"
                 aria-live="polite"
               >
-                Welcome back! We loaded your guess. Change it below and save again.{" "}
+                Welcome back! We loaded your guess. Change it below and save again{" "}
                 <span aria-hidden>💙</span>
               </p>
             )}
@@ -265,8 +265,8 @@ export function PredictionForm() {
                   id="date"
                   type="date"
                   value={date}
-                  min="2026-08-01"
-                  max="2026-10-31"
+                  min={GUESS_MIN_DATE}
+                  max={GUESS_MAX_DATE}
                   onChange={(e) => setDate(e.target.value)}
                   className={`mt-1 ${inputClass}`}
                 />
