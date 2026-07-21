@@ -45,10 +45,29 @@ npx convex run emails:sendGuessEmail \
 ```
 
 `convex run` can call internal functions and defaults to the **dev** deployment.
+The `"token"` here is just a placeholder for the email's edit link — this path
+only renders and sends the email, it does **not** create a guess, so that token
+won't resolve if you click the link. To test the `?t=` link itself, use (b).
 
 **b) End-to-end through the app:** run `pnpm dev` + `npx convex dev`, submit a
 guess with your own email (welcome), then change the date and save again
 (update).
+
+### Testing the `?t=` edit link
+
+The link only works with a **real** token, which is minted when a guess is saved
+(not by the `convex run` above). To test `http://localhost:3000/?t=<token>`:
+
+1. Submit a guess in the local app so a `predictions` row is created.
+2. Read its token from **Convex dashboard → dev deployment → Data →
+   `predictions` → `token`**, or just click the button in the welcome email (its
+   link already contains the real token when `WELCOME_EMAIL_SITE_URL` is the site
+   you're loading).
+
+You should see a brief "Loading your guess…" then the prefilled details step. An
+unknown token (e.g. `dev-test`) just lands on the normal empty email step —
+that's expected. Tokens aren't exposed by any public query by design, which is
+why you read them from the dashboard or the email.
 
 ## 4. Inspect results
 
