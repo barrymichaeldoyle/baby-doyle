@@ -1,7 +1,7 @@
-# Baby Doyle — Runbook
+# Baby Doyle: Runbook
 
-Step-by-step for the operational moments. Everything here is **Barry's to do** —
-it needs accounts, assets, or timing that can't be automated ahead of time.
+Step-by-step for the operational moments. Everything here is **Barry's to do**.
+It needs accounts, assets, or timing that can't be automated ahead of time.
 
 ---
 
@@ -11,7 +11,7 @@ it needs accounts, assets, or timing that can't be automated ahead of time.
 2. Drop `baby.jpg` into `public/` (shown in the born phase).
 
 Square-ish images look best (they're shown in a circle). Until they exist, the
-app shows an emoji (🤰 / 👶) — nothing breaks.
+app shows an emoji (🤰 / 👶). Nothing breaks.
 
 ---
 
@@ -57,7 +57,7 @@ moment, so there's no reason to wait for it.
 
 ---
 
-## C. The baby shower (1 Aug) — peak day
+## C. The baby shower (1 Aug): peak day
 
 Nothing special to do here if B is done. The app has been live and `open` since
 you deployed. The shower is just when to make sure everyone has the URL / QR
@@ -65,7 +65,7 @@ code, since it's the busiest guessing day. Predictions stay open until the lock.
 
 ---
 
-## D. The lock (automatic — 2026-08-19 23:59 SAST)
+## D. The lock (automatic, 2026-08-19 23:59 SAST)
 
 No action needed. At the lock time the form is replaced by the "Predictions are
 locked!" banner, and the server rejects any late submissions. The board stays
@@ -94,7 +94,7 @@ redeploy:
    },
    ```
 
-   `actualBirthAt` is what the leaderboard ranks against — get the SAST time
+   `actualBirthAt` is what the leaderboard ranks against, so get the SAST time
    right (the `+02:00` offset handles the timezone).
 
 3. Commit and deploy:

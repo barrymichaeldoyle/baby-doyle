@@ -1,6 +1,6 @@
 // Time helpers. We store UTC milliseconds everywhere and display in SAST
 // (Africa/Johannesburg). South Africa observes no daylight saving, so the
-// offset is a constant +02:00 — which makes converting the native date/time
+// offset is a constant +02:00, which makes converting the native date/time
 // inputs to UTC reliable without a date library.
 
 const SAST_TZ = "Africa/Johannesburg";

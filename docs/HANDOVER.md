@@ -1,4 +1,4 @@
-# Baby Doyle — Handover
+# Baby Doyle: Handover
 
 Practical state of the project and the exact steps to get it running. Read
 alongside [`PLAN.md`](./PLAN.md) (design decisions) and [`../SPEC.md`](../SPEC.md)
@@ -17,46 +17,46 @@ live: add two photos, and provision + deploy to **production** (Milestone 6).
 
 - **Next.js 16 + App Router + Tailwind v4** scaffold, themed baby-blue, Nunito
   font, mobile-first, high-contrast.
-- **Phase engine** — `src/config.ts` is the single source of truth
+- **Phase engine**: `src/config.ts` is the single source of truth
   (`open` / `locked` / `born`). `app/page.tsx` renders per phase.
-- **Convex backend** — `convex/schema.ts` (predictions table, `by_email`
+- **Convex backend**: `convex/schema.ts` (predictions table, `by_email`
   index) and `convex/predictions.ts` (`submitPrediction` upsert with
   server-side lock + validation, `getPredictions` that never leaks emails,
   `getMyPrediction`). Dev deployment provisioned; `convex/_generated/` is
   committed.
-- **UI** — hero + countdown, prediction form (with load-my-guess by email and
+- **UI**: hero + countdown, prediction form (with load-my-guess by email and
   the "Thanks Aunt Sue!" confirmation), realtime timeline board, locked banner,
   born-phase name reveal + leaderboard + confetti.
-- **Polish (Milestone 6, partial)** — baby-blue favicon (`app/icon.svg`),
+- **Polish (Milestone 6, partial)**: baby-blue favicon (`app/icon.svg`),
   generated social/OG share image (`app/opengraph-image.tsx` + twitter), metadata
   (openGraph/twitter/metadataBase). Timeline auto-scrolls to the due date on load.
-- **Browser QA (390px mobile)** — verified end-to-end in Playwright: open phase,
+- **Browser QA (390px mobile)**: verified end-to-end in Playwright: open phase,
   submit → "Thanks Aunt Sue!" confirmation, live board update, load-my-guess
   prefill, timeline day-tap detail, and the born phase (reveal + leaderboard
   "1 day off" + confetti). Only console message is the expected photo 404.
-- **Verified backend** — `npx convex run` confirmed submit/upsert/validation/
+- **Verified backend**: `npx convex run` confirmed submit/upsert/validation/
   email-privacy all work against the real deployment.
-- **Tooling** — `pnpm lint` (oxlint), `pnpm format:check` (oxfmt), and
+- **Tooling**: `pnpm lint` (oxlint), `pnpm format:check` (oxfmt), and
   `tsc --noEmit` all pass clean.
 
 ## ⚠️ Bug found & fixed: lockTime was a year early
 
 The spec's `lockTime: 1755640740000` is actually **2025**-08-19, not 2026 as its
-comment claims — so the app locked immediately. Corrected to `1787176740000`
+comment claims, so the app locked immediately. Corrected to `1787176740000`
 (2026-08-19T21:59:00Z) in `src/config.ts`, `convex/constants.ts`, and `SPEC.md`.
 
 ## What's NOT done (needs Barry)
 
-These need your accounts/assets — see [`RUNBOOK.md`](./RUNBOOK.md) for
+These need your accounts/assets. See [`RUNBOOK.md`](./RUNBOOK.md) for
 copy-paste steps.
 
 ### 1. Add the two photos to `/public`
 
-- `public/caitlyn.jpg` — shown pre-birth in the hero.
-- `public/baby.jpg` — shown in the `born` phase (path is set in
+- `public/caitlyn.jpg`: shown pre-birth in the hero.
+- `public/baby.jpg`: shown in the `born` phase (path is set in
   `config.birth.photoSrc`).
 
-Missing photos degrade gracefully to an emoji (🤰 / 👶) — the app won't break,
+Missing photos degrade gracefully to an emoji (🤰 / 👶). The app won't break,
 it just won't have the real pictures.
 
 ### 2. Deploy to production (Convex prod + Vercel)
@@ -67,7 +67,7 @@ deploy. Full steps in [`RUNBOOK.md`](./RUNBOOK.md) §B.
 
 ### 3. Born day
 
-When the baby arrives, fill in `config.birth` and redeploy — [`RUNBOOK.md`](./RUNBOOK.md) §E.
+When the baby arrives, fill in `config.birth` and redeploy. See [`RUNBOOK.md`](./RUNBOOK.md) §E.
 
 ## Run it locally
 
@@ -78,12 +78,12 @@ pnpm dev              # terminal 2 -> http://localhost:3000
 
 ## Testing the phases
 
-- **open** — the default (today's date is before the lock).
-- **locked** — temporarily set `config.lockTime` to a past timestamp (e.g. `0`),
+- **open**: the default (today's date is before the lock).
+- **locked**: temporarily set `config.lockTime` to a past timestamp (e.g. `0`),
   or wait until after 2026-08-19 23:59 SAST. The form is replaced by the locked
   banner; the board stays. The lock is also enforced in the mutation, so try
   submitting via the console to confirm it rejects.
-- **born** — fill in `config.birth` (see the commented example in
+- **born**: fill in `config.birth` (see the commented example in
   `src/config.ts`), reload. You get the name reveal, baby photo, leaderboard,
   and a one-time confetti burst. Set it back to `null` to return to open/locked.
 

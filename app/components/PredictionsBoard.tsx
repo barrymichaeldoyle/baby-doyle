@@ -126,7 +126,7 @@ export function PredictionsBoard() {
                       {n > 6 && (
                         <span className="text-[8px] font-bold text-baby-600">+{n - 6}</span>
                       )}
-                      {/* Baseline tick — highlight the due date */}
+                      {/* Baseline tick: highlight the due date */}
                       <span
                         className={`h-2 w-[3px] rounded-full ${
                           isDue ? "bg-pink-400" : "bg-baby-200"

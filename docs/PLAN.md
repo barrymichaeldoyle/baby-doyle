@@ -1,4 +1,4 @@
-# Baby Doyle — Plan & Design Decisions
+# Baby Doyle: Plan & Design Decisions
 
 Companion to [`../SPEC.md`](../SPEC.md). Records how the spec was turned into
 code and the decisions made along the way, so a future session can pick up
@@ -15,9 +15,9 @@ without re-deriving everything.
 | 5   | Born-state: reveal, photo, leaderboard, confetti | ✅ Built   | `BornView.tsx`, `Leaderboard.tsx`, canvas-confetti                    |
 | 6   | Polish: mobile QA, copy, deploy                  | 🔨 Partial | favicon + OG image + mobile QA done; prod deploy is Barry's (RUNBOOK) |
 
-All of 1–5 are built **and verified running** against the Convex dev deployment
+All of 1 to 5 are built **and verified running** against the Convex dev deployment
 (`tsc`/lint/format clean; submit/upsert/validation exercised via `npx convex
-run`). Milestone 6 (production deploy + real photos + polish) is the remainder —
+run`). Milestone 6 (production deploy + real photos + polish) is the remainder;
 see HANDOVER.
 
 ## Architecture
@@ -40,7 +40,7 @@ app/
     Countdown.tsx          live countdown to due date (client)
     PredictionApp.tsx      client: open-vs-locked live, renders form + board
     PredictionForm.tsx     form, upsert, load-my-guess, confirmation
-    PredictionsBoard.tsx   realtime Aug–Oct timeline, tap a day for details
+    PredictionsBoard.tsx   realtime Aug to Oct timeline, tap a day for details
     Leaderboard.tsx        ranked by |guess - actual|, winner highlighted
     BornView.tsx           leaderboard + one-time confetti
     HeroPhoto.tsx          circular photo with emoji fallback
@@ -50,7 +50,7 @@ app/
 
 - **Phase split location.** `born` is a deploy-time config flag, decided on the
   server (stable, static-render-safe). `open` vs `locked` is time-based, so the
-  client computes it live (`PredictionApp`) from `lockTime` — the server passes
+  client computes it live (`PredictionApp`) from `lockTime`. The server passes
   an `initiallyLocked` snapshot only to keep the first paint hydration-safe. The
   clock never un-locks (false→true only).
 
@@ -63,7 +63,7 @@ guessedAt}` only. `getMyPrediction` echoes back just the email the caller
 
 - **Time handling.** Store UTC ms; display `Africa/Johannesburg`. SA has no DST,
   so native date+time inputs are converted with a constant `+02:00` offset
-  (`sastInputToUtcMs`) — no date library needed. Display uses `Intl` with the
+  (`sastInputToUtcMs`), no date library needed. Display uses `Intl` with the
   IANA zone.
 
 - **Upsert by email.** Email (lowercased, trimmed) is the identity; `by_email`
@@ -82,14 +82,14 @@ guessedAt}` only. `getMyPrediction` echoes back just the email the caller
 
 ## Deviations / assumptions vs spec
 
-- Added `config.heroPhotoSrc` (`/caitlyn.jpg`) — the spec implied Caitlyn's
+- Added `config.heroPhotoSrc` (`/caitlyn.jpg`): the spec implied Caitlyn's
   photo but didn't name the field.
 - Added `getPhase()` helper to `config.ts` for SSR/tests; the live UI uses its
   own client check as described above.
 - Components live under `app/components` (co-located) while config stays at
   `src/config.ts` per the spec's explicit path.
 
-## Milestone 6 — done this pass
+## Milestone 6: done this pass
 
 - Baby-blue favicon (`app/icon.svg`) replacing the default; removed
   `app/favicon.ico`.

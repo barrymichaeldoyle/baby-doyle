@@ -13,8 +13,8 @@ and the day the most guesses will come in.
 
 ```bash
 pnpm install
-npx convex dev      # terminal 1 — provisions Convex + writes .env.local (leave running)
-pnpm dev            # terminal 2 — http://localhost:3000
+npx convex dev      # terminal 1: provisions Convex + writes .env.local (leave running)
+pnpm dev            # terminal 2: http://localhost:3000
 ```
 
 `npx convex dev` requires a one-time browser login and generates
@@ -24,7 +24,7 @@ pnpm dev            # terminal 2 — http://localhost:3000
 ## How it works
 
 The app has three **phases**, driven entirely by [`src/config.ts`](src/config.ts)
-— no admin UI. Barry edits config and redeploys.
+with no admin UI. Barry edits config and redeploys.
 
 | Phase    | When                             | Shows                                                              |
 | -------- | -------------------------------- | ------------------------------------------------------------------ |
@@ -32,7 +32,7 @@ The app has three **phases**, driven entirely by [`src/config.ts`](src/config.ts
 | `locked` | after 2026-08-19 23:59 SAST      | read-only board + "locked" banner (lock also enforced server-side) |
 | `born`   | when `config.birth` is filled in | name reveal, baby photo, leaderboard, confetti 🎉                  |
 
-To flip to the born phase, fill in `config.birth` and redeploy — see the
+To flip to the born phase, fill in `config.birth` and redeploy. See the
 **born-day runbook** in [`docs/RUNBOOK.md`](docs/RUNBOOK.md).
 
 ## Scripts
@@ -56,7 +56,7 @@ docs/                PLAN.md (design), HANDOVER.md (state + setup), RUNBOOK.md (
 
 ## Docs
 
-- [`docs/HANDOVER.md`](docs/HANDOVER.md) — current state, setup, and what's left for Barry
-- [`docs/RUNBOOK.md`](docs/RUNBOOK.md) — deploy and born-day step-by-step
-- [`docs/PLAN.md`](docs/PLAN.md) — architecture and design decisions
-- [`SPEC.md`](SPEC.md) — the original product spec
+- [`docs/HANDOVER.md`](docs/HANDOVER.md): current state, setup, and what's left for Barry
+- [`docs/RUNBOOK.md`](docs/RUNBOOK.md): deploy and born-day step-by-step
+- [`docs/PLAN.md`](docs/PLAN.md): architecture and design decisions
+- [`SPEC.md`](SPEC.md): the original product spec

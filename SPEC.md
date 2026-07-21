@@ -1,4 +1,4 @@
-# Baby Doyle — Project Spec
+# Baby Doyle: Project Spec
 
 ## Overview
 
@@ -19,16 +19,16 @@ and clear copy.
 ## App Phases
 
 The app phase is derived from a config file (`src/config.ts`), no admin
-UI needed — Barry (a developer) updates config and redeploys:
+UI needed. Barry (a developer) updates config and redeploys:
 
-1. `open` — predictions can be created/edited. Shows Caitlyn's cute
+1. `open`: predictions can be created/edited. Shows Caitlyn's cute
    photo, a countdown to the due date, the prediction form, and the
    public predictions board (timeline/scatter of all guesses).
-2. `locked` — after 19 Aug 2026 23:59 SAST (2026-08-19T21:59:00Z).
+2. `locked`: after 19 Aug 2026 23:59 SAST (2026-08-19T21:59:00Z).
    Derived automatically from LOCK_TIME. Predictions read-only. Board
    stays visible with "Predictions are locked! Now we wait..."
    messaging. Lock enforced SERVER-SIDE in mutations.
-3. `born` — activated when Barry fills in the birth details in config:
+3. `born`: activated when Barry fills in the birth details in config:
    actual birth timestamp, baby's name, and photo (static asset in
    /public). App shows: name reveal (celebratory 🎉), baby photo, and
    the public leaderboard ranked by |guess - actual| in minutes, with
@@ -54,25 +54,25 @@ constant in convex/ or share via a common file).
 predictions:
 
 - name: string
-- email: string (lowercased, unique — index by email)
+- email: string (lowercased, unique, index by email)
 - guessedAt: number (UTC ms timestamp of predicted birth)
 - createdAt / updatedAt: number
 
 ## Convex Functions
 
-- `submitPrediction(name, email, guessedAt)` — upsert by email.
+- `submitPrediction(name, email, guessedAt)`: upsert by email.
   Reject if now > LOCK_TIME. Validate email format, guessedAt within
-  Aug 1 – Oct 31 2026 (sanity bounds).
-- `getPredictions()` — all predictions (name + guessedAt only; emails
+  Aug 1 to Oct 31 2026 (sanity bounds).
+- `getPredictions()`: all predictions (name + guessedAt only; emails
   NEVER exposed to the client). Used for both the pre-birth board and
   post-birth leaderboard (client computes diff/ranking from the
   birth timestamp in config).
-- `getMyPrediction(email)` — fetch existing prediction so returning
+- `getMyPrediction(email)`: fetch existing prediction so returning
   users can view/edit their guess while phase is open.
 
 ## Pages
 
-- `/` — single page, renders per phase. Sections:
+- `/`: single page, renders per phase. Sections:
   - Hero: title "Baby Doyle 💙", Caitlyn photo (born phase: baby
     photo + name reveal), countdown to due date.
   - Prediction form (open phase only).
@@ -90,9 +90,9 @@ predictions:
   prediction (while open).
 - All times displayed in Africa/Johannesburg; store UTC.
 - Copy notes: baby is a boy (known); the NAME is a surprise revealed
-  at birth — include a playful teaser like "Name reveal at birth 🤫".
+  at birth. Include a playful teaser like "Name reveal at birth 🤫".
   NO name predictions.
-- Predictions board (pre-birth): horizontal timeline (Aug–Oct) with
+- Predictions board (pre-birth): horizontal timeline (Aug to Oct) with
   dots per guess, clustered by day, tappable to show name + time. Live
   updates via Convex realtime queries.
 - Leaderboard (post-birth): rank, name, guess, human-readable diff
@@ -102,7 +102,7 @@ predictions:
 ## Theme
 
 Baby blue palette: primary #93C5FD-ish blues, soft sky background,
-white cards, rounded-2xl, gentle shadows. Cute but readable — high
+white cards, rounded-2xl, gentle shadows. Cute but readable, with high
 contrast text, no tiny fonts. Optional subtle motifs: clouds, stars,
 tiny footprints. Font: something friendly and rounded (e.g. Nunito).
 

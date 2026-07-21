@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// Baby Doyle — single source of truth for the app "phase".
+// Baby Doyle: single source of truth for the app "phase".
 //
 // Barry (a developer) edits this file and redeploys to move the app between
 // phases. There is intentionally no admin UI.
@@ -14,7 +14,7 @@
 export type BirthInfo = {
   /** Actual birth time, UTC milliseconds. */
   actualBirthAt: number;
-  /** The big reveal — baby's name (a surprise until birth). */
+  /** The big reveal: baby's name (a surprise until birth). */
   babyName: string;
   /** Static asset in /public, e.g. "/baby.jpg". */
   photoSrc: string;
@@ -46,7 +46,7 @@ export type Phase = "open" | "locked" | "born";
 
 /**
  * Derive the current phase. The open/locked split is time-based, so for a live
- * value prefer computing it on the client (see PredictionApp) — this helper is
+ * value prefer computing it on the client (see PredictionApp); this helper is
  * handy for server-side rendering and tests.
  */
 export function getPhase(now: number = Date.now()): Phase {

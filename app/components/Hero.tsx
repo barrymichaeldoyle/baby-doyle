@@ -5,7 +5,7 @@ import { formatSast } from "../lib/time";
 type HeroProps = {
   dueDate: string;
   photoSrc: string;
-  /** Set once the baby is born — flips the hero into reveal mode. */
+  /** Set once the baby is born, flips the hero into reveal mode. */
   babyName: string | null;
   bornAt: number | null;
 };

@@ -7,7 +7,7 @@
 /** Predictions lock at 2026-08-19 23:59 SAST. Mirror of config.lockTime. */
 export const LOCK_TIME = 1787176740000; // 2026-08-19T21:59:00Z
 
-// Loose sanity bounds for a guessed birth time — just enough to reject
+// Loose sanity bounds for a guessed birth time, just enough to reject
 // obviously-bogus values. The baby is due 2026-09-09.
 /** Earliest allowed guess: 2026-08-01 00:00 SAST. */
 export const MIN_GUESS = Date.parse("2026-08-01T00:00:00+02:00");
