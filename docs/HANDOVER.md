@@ -79,6 +79,19 @@ npx convex dev        # terminal 1 (leave running)
 pnpm dev              # terminal 2 -> http://localhost:3000
 ```
 
+### Seed demo guesses (dev only)
+
+To see the board/leaderboard at scale, load ~20 demo guesses:
+
+```bash
+npx convex run seed:seed     # load demo guesses
+npx convex run seed:clear    # remove them
+```
+
+Both refuse to run if any real guess exists, so they can never touch real
+people's data. Safe to leave in the repo (internal functions, never exposed to
+the app), but you can delete `convex/seed.ts` before launch if you prefer.
+
 ## Testing the phases
 
 - **open**: the default (today's date is before the lock).

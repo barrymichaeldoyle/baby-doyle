@@ -1,77 +1,41 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { config } from "@/src/config";
 import { formatSast, formatSastDate, sastDayKey } from "../lib/time";
 
 type Guess = { id: string; name: string; guessedAt: number };
+type Day = { key: string; ms: number; guesses: Guess[] };
 
-const RANGE_START = "2026-08-01";
-const RANGE_END = "2026-10-31";
-const DAY_MS = 86_400_000;
-
-// Pre-computed list of every SAST day in the board range.
-function buildDays(): { key: string; ms: number }[] {
-  const start = Date.parse(`${RANGE_START}T00:00:00+02:00`);
-  const end = Date.parse(`${RANGE_END}T00:00:00+02:00`);
-  const days: { key: string; ms: number }[] = [];
-  for (let ms = start; ms <= end; ms += DAY_MS) {
-    days.push({ key: sastDayKey(ms), ms });
-  }
-  return days;
-}
-
-function Card({ children }: { children: React.ReactNode }) {
-  return (
-    <section className="rounded-3xl bg-white/90 p-6 shadow-sm ring-1 ring-baby-100">
-      {children}
-    </section>
-  );
+/** Just the "HH:MM" part of a SAST timestamp. */
+function timeOf(ms: number): string {
+  return formatSast(ms).split(", ")[1];
 }
 
 export function PredictionsBoard() {
   const predictions = useQuery(api.predictions.getPredictions) as Guess[] | undefined;
-
-  const days = useMemo(buildDays, []);
   const dueKey = sastDayKey(Date.parse(`${config.dueDate}T00:00:00+02:00`));
 
-  const byDay = useMemo(() => {
-    const map = new Map<string, Guess[]>();
+  // Group by SAST day and sort chronologically. Only days with guesses show.
+  const days = useMemo<Day[]>(() => {
+    const map = new Map<string, Day>();
     for (const g of predictions ?? []) {
       const key = sastDayKey(g.guessedAt);
-      const list = map.get(key);
-      if (list) list.push(g);
-      else map.set(key, [g]);
+      const day = map.get(key);
+      if (day) day.guesses.push(g);
+      else map.set(key, { key, ms: Date.parse(`${key}T00:00:00+02:00`), guesses: [g] });
     }
-    return map;
+    return [...map.values()].sort((a, b) => a.ms - b.ms);
   }, [predictions]);
 
+  const maxCount = days.reduce((m, d) => Math.max(m, d.guesses.length), 0);
   const [selected, setSelected] = useState<string | null>(null);
-
   const count = predictions?.length ?? 0;
 
-  // On first load, scroll the timeline so the due date (where guesses cluster)
-  // is in view rather than starting way back on 1 Aug.
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const hasScrolled = useRef(false);
-  useEffect(() => {
-    const el = scrollRef.current;
-    if (!el || hasScrolled.current || count === 0) return;
-    const dueIndex = days.findIndex((d) => d.key === dueKey);
-    if (dueIndex < 0) return;
-    const overflow = el.scrollWidth - el.clientWidth;
-    el.scrollLeft = (dueIndex / (days.length - 1)) * overflow;
-    hasScrolled.current = true;
-  }, [count, days, dueKey]);
-
-  const selectedGuesses = selected
-    ? [...(byDay.get(selected) ?? [])].sort((a, b) => a.guessedAt - b.guessedAt)
-    : [];
-
   return (
-    <Card>
+    <section className="rounded-3xl bg-white/90 p-6 shadow-sm ring-1 ring-baby-100">
       <div className="mb-1 flex items-baseline justify-between">
         <h2 className="text-xl font-extrabold text-slate-800">The guesses so far</h2>
         {predictions && (
@@ -91,77 +55,79 @@ export function PredictionsBoard() {
           No guesses yet. Be the first! <span aria-hidden>🎉</span>
         </p>
       ) : (
-        <>
-          <div ref={scrollRef} className="overflow-x-auto pb-2">
-            <div className="flex min-w-max items-end gap-[3px] border-b-2 border-baby-100 px-1">
-              {days.map(({ key, ms }) => {
-                const guesses = byDay.get(key);
-                const n = guesses?.length ?? 0;
-                const isDue = key === dueKey;
-                const isSelected = key === selected;
-                const isFirstOfMonth = key.endsWith("-01");
-                return (
-                  <div key={key} className="flex flex-col items-center">
-                    {/* Month label on the 1st of each month */}
-                    <span className="mb-1 h-3 text-[10px] font-bold uppercase text-slate-400">
-                      {isFirstOfMonth ? formatSastDate(ms).split(" ")[2] : ""}
-                    </span>
-                    <button
-                      type="button"
-                      disabled={n === 0}
-                      onClick={() => setSelected(isSelected ? null : key)}
-                      aria-label={`${formatSastDate(ms)}: ${n} ${n === 1 ? "guess" : "guesses"}`}
-                      className={`flex w-3 flex-col-reverse items-center gap-[2px] rounded-t ${
-                        n === 0 ? "cursor-default" : "cursor-pointer"
-                      }`}
-                    >
-                      {Array.from({ length: Math.min(n, 6) }).map((_, i) => (
-                        <span
-                          key={i}
-                          className={`h-2 w-2 rounded-full ${
-                            isSelected ? "bg-baby-600" : "bg-baby-400"
-                          }`}
-                        />
-                      ))}
-                      {n > 6 && (
-                        <span className="text-[8px] font-bold text-baby-600">+{n - 6}</span>
-                      )}
-                      {/* Baseline tick: highlight the due date */}
-                      <span
-                        className={`h-2 w-[3px] rounded-full ${
-                          isDue ? "bg-pink-400" : "bg-baby-200"
-                        }`}
-                      />
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-          <p className="mt-2 text-center text-xs text-slate-400">
-            <span className="inline-block h-2 w-[3px] translate-y-[1px] rounded-full bg-pink-400" />{" "}
-            = due date (9 Sep)
-          </p>
+        <ul className="flex flex-col gap-1.5">
+          {days.map((day) => {
+            const n = day.guesses.length;
+            const isDue = day.key === dueKey;
+            const isOpen = selected === day.key;
+            const accent = isDue ? "ring-pink-200" : "ring-baby-200";
+            return (
+              <li
+                key={day.key}
+                className={`overflow-hidden rounded-2xl transition-shadow ${
+                  isOpen ? `ring-2 ${accent}` : isDue ? `ring-2 ${accent}` : ""
+                }`}
+              >
+                <button
+                  type="button"
+                  onClick={() => setSelected(isOpen ? null : day.key)}
+                  aria-expanded={isOpen}
+                  aria-label={`${formatSastDate(day.ms)}${isDue ? " (due date)" : ""}, ${n} ${n === 1 ? "guess" : "guesses"}`}
+                  className={`flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left transition-colors ${
+                    isOpen ? "bg-baby-100" : "bg-baby-50 hover:bg-baby-100"
+                  }`}
+                >
+                  <span className="w-24 shrink-0 text-sm font-bold text-slate-700">
+                    {formatSastDate(day.ms)}
+                    {isDue && (
+                      <span className="block text-[10px] font-bold text-pink-500">due date</span>
+                    )}
+                  </span>
+                  <span className="relative h-3 flex-1 overflow-hidden rounded-full bg-white">
+                    <span
+                      className={`absolute inset-y-0 left-0 rounded-full ${isDue ? "bg-pink-300" : "bg-baby-400"}`}
+                      style={{ width: `${Math.max(12, (n / maxCount) * 100)}%` }}
+                    />
+                  </span>
+                  <span className="w-5 shrink-0 text-right text-base font-extrabold text-baby-600">
+                    {n}
+                  </span>
+                </button>
 
-          {selected && (
-            <div className="mt-4 rounded-2xl bg-baby-50 p-4">
-              <p className="mb-2 text-sm font-extrabold text-slate-700">
-                {formatSastDate(Date.parse(`${selected}T00:00:00+02:00`))}
-              </p>
-              <ul className="flex flex-col gap-1">
-                {selectedGuesses.map((g) => (
-                  <li key={g.id} className="flex items-center justify-between gap-3 text-sm">
-                    <span className="font-semibold text-slate-700">{g.name}</span>
-                    <span className="tabular-nums text-slate-500">
-                      {formatSast(g.guessedAt).split(", ")[1]}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </>
+                {/* Height animates via grid-template-rows 0fr -> 1fr. Reduced
+                    motion is handled globally in globals.css. */}
+                <div
+                  className={`grid transition-[grid-template-rows] duration-300 ease-out ${
+                    isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+                  }`}
+                >
+                  <div className="overflow-hidden">
+                    <ul
+                      className={`flex flex-col gap-1.5 border-t px-4 py-3 pl-6 transition-opacity duration-200 ${
+                        isDue ? "border-pink-100 bg-pink-50/50" : "border-baby-100 bg-white"
+                      } ${isOpen ? "opacity-100" : "opacity-0"}`}
+                    >
+                      {[...day.guesses]
+                        .sort((a, b) => a.guessedAt - b.guessedAt)
+                        .map((g) => (
+                          <li
+                            key={g.id}
+                            className="flex items-center justify-between gap-3 text-sm"
+                          >
+                            <span className="truncate font-semibold text-slate-700">{g.name}</span>
+                            <span className="shrink-0 tabular-nums text-slate-500">
+                              {timeOf(g.guessedAt)}
+                            </span>
+                          </li>
+                        ))}
+                    </ul>
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       )}
-    </Card>
+    </section>
   );
 }

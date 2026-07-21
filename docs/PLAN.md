@@ -40,7 +40,7 @@ app/
     Countdown.tsx          live countdown to due date (client)
     PredictionApp.tsx      client: open-vs-locked live, renders form + board
     PredictionForm.tsx     form, upsert, load-my-guess, confirmation
-    PredictionsBoard.tsx   realtime Aug to Oct timeline, tap a day for details
+    PredictionsBoard.tsx   realtime day-by-day bar list, tap a day for details
     Leaderboard.tsx        ranked by |guess - actual|, winner highlighted
     BornView.tsx           leaderboard + one-time confetti
     HeroPhoto.tsx          circular photo with emoji fallback
@@ -69,9 +69,11 @@ guessedAt}` only. `getMyPrediction` echoes back just the email the caller
 - **Upsert by email.** Email (lowercased, trimmed) is the identity; `by_email`
   index makes lookup + upsert cheap. No auth, per spec.
 
-- **Timeline design.** A horizontally scrollable continuous axis of every SAST
-  day from Aug 1 to Oct 31, dots stacked per populated day (capped at 6 + "+N"),
-  the due date marked in pink, tap a day to list names + times below. Realtime
+- **Board design.** Originally a horizontal dot timeline, but at scale it was
+  cramped and hard to tap on a phone. Reworked into a vertical, day-by-day list:
+  one full-width row per populated day (a big tap target) with a bar showing
+  popularity and the guess count; tapping expands names + times with a
+  grid-rows height animation. The due date row is highlighted in pink. Realtime
   via Convex `useQuery`.
 
 - **Confetti once.** Guarded by a `localStorage` flag keyed to the birth

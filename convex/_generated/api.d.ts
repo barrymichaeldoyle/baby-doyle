@@ -10,6 +10,7 @@
 
 import type * as constants from "../constants.js";
 import type * as predictions from "../predictions.js";
+import type * as seed from "../seed.js";
 
 import type {
   ApiFromModules,
@@ -20,6 +21,7 @@ import type {
 declare const fullApi: ApiFromModules<{
   constants: typeof constants;
   predictions: typeof predictions;
+  seed: typeof seed;
 }>;
 
 /**
