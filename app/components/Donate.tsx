@@ -38,16 +38,32 @@ export function Donate() {
   const donate = config.donate;
   const ref = useRef<HTMLDialogElement>(null);
 
-  // Auto-open when visited via a share link like `/?donate`. (If donate is
-  // unset the dialog isn't rendered, so this safely no-ops.)
+  // Lock body scroll while the modal is open; restore on any close (Esc,
+  // backdrop, button). Also auto-open via a share link like `/?donate`.
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    const el = ref.current;
+    if (!el) return;
+    const restore = () => {
+      document.body.style.overflow = "";
+    };
+    el.addEventListener("close", restore);
     if (new URLSearchParams(window.location.search).has("donate")) {
-      ref.current?.showModal();
+      document.body.style.overflow = "hidden";
+      el.showModal();
     }
+    return () => {
+      el.removeEventListener("close", restore);
+      restore();
+    };
   }, []);
 
   if (!donate) return null;
+
+  function openModal() {
+    if (!ref.current) return;
+    document.body.style.overflow = "hidden";
+    ref.current.showModal();
+  }
 
   // Close when the click lands on the backdrop (outside the dialog box).
   function onDialogClick(e: React.MouseEvent<HTMLDialogElement>) {
@@ -63,8 +79,8 @@ export function Donate() {
     <>
       <button
         type="button"
-        onClick={() => ref.current?.showModal()}
-        className="min-h-10 rounded-full bg-white/70 px-4 py-2 text-sm font-bold text-baby-600 shadow-sm ring-1 ring-baby-200 transition-colors hover:bg-white"
+        onClick={openModal}
+        className="min-h-10 rounded-full bg-white/70 px-4 py-2 text-sm font-bold text-baby-600 shadow-sm ring-1 ring-baby-200 transition-all hover:-translate-y-0.5 hover:bg-white hover:shadow-md hover:ring-baby-300"
       >
         <span aria-hidden>🎁</span> Spoil the baby
       </button>
@@ -75,10 +91,10 @@ export function Donate() {
       <dialog
         ref={ref}
         onClick={onDialogClick}
-        className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-3xl p-0 text-left opacity-0 shadow-xl transition-all duration-200 transition-discrete scale-95 backdrop:bg-slate-900/0 backdrop:transition-all backdrop:duration-200 open:scale-100 open:opacity-100 open:backdrop:bg-slate-900/40 starting:open:scale-95 starting:open:opacity-0"
+        className="fixed inset-0 m-0 h-full max-h-none w-full max-w-none overflow-y-auto rounded-none p-0 text-left opacity-0 shadow-xl transition-all duration-200 transition-discrete backdrop:bg-slate-900/0 backdrop:transition-all backdrop:duration-200 open:opacity-100 open:backdrop:bg-slate-900/40 starting:open:opacity-0 sm:m-auto sm:h-fit sm:max-h-[85vh] sm:w-[calc(100%-2rem)] sm:max-w-md sm:rounded-3xl"
         aria-labelledby="donate-title"
       >
-        <div className="p-6">
+        <div className="flex min-h-full flex-col p-6 sm:min-h-0">
           <h2 id="donate-title" className="text-xl font-extrabold text-slate-800">
             Spoil the baby <span aria-hidden>🎁</span>
           </h2>
@@ -106,7 +122,7 @@ export function Donate() {
           <button
             type="button"
             onClick={() => ref.current?.close()}
-            className="mt-5 min-h-12 w-full rounded-full bg-baby-500 px-6 py-3 text-base font-extrabold text-white shadow-md transition-colors hover:bg-baby-600"
+            className="mt-auto min-h-12 w-full rounded-full bg-baby-500 px-6 py-3 text-base font-extrabold text-white shadow-md transition-colors hover:bg-baby-600 sm:mt-5"
           >
             Close
           </button>
