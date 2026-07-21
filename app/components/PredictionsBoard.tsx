@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { config } from "@/src/config";
@@ -51,6 +51,21 @@ export function PredictionsBoard() {
   const [selected, setSelected] = useState<string | null>(null);
 
   const count = predictions?.length ?? 0;
+
+  // On first load, scroll the timeline so the due date (where guesses cluster)
+  // is in view rather than starting way back on 1 Aug.
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const hasScrolled = useRef(false);
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el || hasScrolled.current || count === 0) return;
+    const dueIndex = days.findIndex((d) => d.key === dueKey);
+    if (dueIndex < 0) return;
+    const overflow = el.scrollWidth - el.clientWidth;
+    el.scrollLeft = (dueIndex / (days.length - 1)) * overflow;
+    hasScrolled.current = true;
+  }, [count, days, dueKey]);
+
   const selectedGuesses = selected
     ? [...(byDay.get(selected) ?? [])].sort((a, b) => a.guessedAt - b.guessedAt)
     : [];
@@ -77,7 +92,7 @@ export function PredictionsBoard() {
         </p>
       ) : (
         <>
-          <div className="overflow-x-auto pb-2">
+          <div ref={scrollRef} className="overflow-x-auto pb-2">
             <div className="flex min-w-max items-end gap-[3px] border-b-2 border-baby-100 px-1">
               {days.map(({ key, ms }) => {
                 const guesses = byDay.get(key);

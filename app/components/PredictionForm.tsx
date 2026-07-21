@@ -18,10 +18,6 @@ const inputClass =
   "w-full rounded-2xl border border-baby-200 bg-white px-4 py-3 text-base text-slate-800 shadow-sm outline-none focus:border-baby-400 focus:ring-2 focus:ring-baby-200";
 const labelClass = "block text-sm font-bold text-slate-700";
 
-function firstNameOf(name: string): string {
-  return name.trim().split(/\s+/)[0] || "friend";
-}
-
 /** Pull a readable message out of a Convex mutation error. */
 function humanizeError(err: unknown): string {
   const raw = err instanceof Error ? err.message : String(err);
@@ -101,9 +97,7 @@ export function PredictionForm() {
           <div className="text-5xl" aria-hidden>
             🎉
           </div>
-          <p className="text-xl font-extrabold text-slate-800">
-            Thanks {firstNameOf(confirmed.name)}!
-          </p>
+          <p className="text-xl font-extrabold text-slate-800">Thanks {confirmed.name}!</p>
           <p className="text-slate-600">Your guess:</p>
           <p className="rounded-2xl bg-baby-50 px-4 py-2 text-lg font-bold text-baby-600">
             {formatSast(confirmed.guessedAt)}

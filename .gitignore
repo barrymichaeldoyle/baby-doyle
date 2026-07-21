@@ -40,6 +40,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# Playwright MCP scratch output (screenshots, snapshots, console logs)
+/.playwright-mcp/
+
 # Convex-installed AI skill files (regenerable: `npx convex ai-files install`)
 # and local Claude Code settings. convex/_generated/ IS committed (Convex needs
 # it to typecheck) — see docs/HANDOVER.md.

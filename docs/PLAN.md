@@ -13,7 +13,7 @@ without re-deriving everything.
 | 3   | Public predictions timeline (realtime)           | ✅ Built   | `PredictionsBoard.tsx` via `useQuery`                                 |
 | 4   | Lock enforcement + locked-state UI               | ✅ Built   | server-side in mutation + live client check in `PredictionApp.tsx`    |
 | 5   | Born-state: reveal, photo, leaderboard, confetti | ✅ Built   | `BornView.tsx`, `Leaderboard.tsx`, canvas-confetti                    |
-| 6   | Polish: mobile QA, copy, deploy                  | ⏳ Pending | needs a running deployment first — see HANDOVER                       |
+| 6   | Polish: mobile QA, copy, deploy                  | 🔨 Partial | favicon + OG image + mobile QA done; prod deploy is Barry's (RUNBOOK) |
 
 All of 1–5 are built **and verified running** against the Convex dev deployment
 (`tsc`/lint/format clean; submit/upsert/validation exercised via `npx convex
@@ -89,9 +89,20 @@ guessedAt}` only. `getMyPrediction` echoes back just the email the caller
 - Components live under `app/components` (co-located) while config stays at
   `src/config.ts` per the spec's explicit path.
 
-## Ideas for polish (Milestone 6, not started)
+## Milestone 6 — done this pass
 
-- Real photos + an OG/social preview image and favicon (currently the default).
+- Baby-blue favicon (`app/icon.svg`) replacing the default; removed
+  `app/favicon.ico`.
+- Generated social share image (`app/opengraph-image.tsx`, reused for
+  `twitter-image`) via `next/og` `ImageResponse`; metadata `openGraph`/`twitter`/
+  `metadataBase` wired in `layout.tsx` (reads `NEXT_PUBLIC_SITE_URL`).
+- Mobile QA at 390px in Playwright across all three phases (see HANDOVER).
+- Timeline auto-scrolls to the due date on load; confirmation greeting uses the
+  full name ("Thanks Aunt Sue!"); hero photo fades in on load to avoid an
+  alt-text flash when the asset is missing.
+
+## Remaining polish ideas (optional, not started)
+
 - Subtle cloud/star motifs (a `.animate-float` helper already exists in CSS).
-- Manual mobile QA pass (iOS Safari zoom, touch targets) once it runs.
-- Consider a tiny "X people have guessed" nudge near the form.
+- A tiny "X people have guessed" nudge near the form.
+- Real device pass on iOS Safari once photos + prod URL exist.

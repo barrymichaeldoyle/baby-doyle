@@ -27,8 +27,15 @@ add two photos, and provision + deploy to **production** (Milestone 6).
 - **UI** — hero + countdown, prediction form (with load-my-guess by email and
   the "Thanks Aunt Sue!" confirmation), realtime timeline board, locked banner,
   born-phase name reveal + leaderboard + confetti.
-- **Verified** — `pnpm dev` renders the open-phase form; `npx convex run` tests
-  confirmed submit/upsert/validation/email-privacy all work.
+- **Polish (Milestone 6, partial)** — baby-blue favicon (`app/icon.svg`),
+  generated social/OG share image (`app/opengraph-image.tsx` + twitter), metadata
+  (openGraph/twitter/metadataBase). Timeline auto-scrolls to the due date on load.
+- **Browser QA (390px mobile)** — verified end-to-end in Playwright: open phase,
+  submit → "Thanks Aunt Sue!" confirmation, live board update, load-my-guess
+  prefill, timeline day-tap detail, and the born phase (reveal + leaderboard
+  "1 day off" + confetti). Only console message is the expected photo 404.
+- **Verified backend** — `npx convex run` confirmed submit/upsert/validation/
+  email-privacy all work against the real deployment.
 - **Tooling** — `pnpm lint` (oxlint), `pnpm format:check` (oxfmt), and
   `tsc --noEmit` all pass clean.
 
@@ -40,6 +47,9 @@ comment claims — so the app locked immediately. Corrected to `1787176740000`
 
 ## What's NOT done (needs Barry)
 
+These need your accounts/assets — see [`RUNBOOK.md`](./RUNBOOK.md) for
+copy-paste steps.
+
 ### 1. Add the two photos to `/public`
 
 - `public/caitlyn.jpg` — shown pre-birth in the hero.
@@ -48,6 +58,16 @@ comment claims — so the app locked immediately. Corrected to `1787176740000`
 
 Missing photos degrade gracefully to an emoji (🤰 / 👶) — the app won't break,
 it just won't have the real pictures.
+
+### 2. Deploy to production (Convex prod + Vercel)
+
+Provision a prod Convex deployment (`npx convex deploy`), set
+`NEXT_PUBLIC_CONVEX_URL` (and optionally `NEXT_PUBLIC_SITE_URL`) in Vercel, and
+deploy. Full steps in [`RUNBOOK.md`](./RUNBOOK.md) §B.
+
+### 3. Born day
+
+When the baby arrives, fill in `config.birth` and redeploy — [`RUNBOOK.md`](./RUNBOOK.md) §E.
 
 ## Run it locally
 

@@ -1,36 +1,61 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Baby Doyle 💙
 
-## Getting Started
+A mobile-first web app where friends & family predict the day and time (to the
+minute) baby Doyle arrives. Due **9 September 2026**; launching at the baby
+shower on 1 August 2026.
 
-First, run the development server:
+- **Stack:** Next.js 16 (App Router) · Convex (realtime DB + functions) ·
+  Tailwind CSS v4 · deployed on Vercel
+- **Tooling:** pnpm · oxlint · oxfmt · TypeScript
+
+## Quick start
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+npx convex dev      # terminal 1 — provisions Convex + writes .env.local (leave running)
+pnpm dev            # terminal 2 — http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`npx convex dev` requires a one-time browser login and generates
+`convex/_generated/` (committed to the repo). See
+[`docs/HANDOVER.md`](docs/HANDOVER.md) if anything doesn't build.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## How it works
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The app has three **phases**, driven entirely by [`src/config.ts`](src/config.ts)
+— no admin UI. Barry edits config and redeploys.
 
-## Learn More
+| Phase    | When                             | Shows                                                              |
+| -------- | -------------------------------- | ------------------------------------------------------------------ |
+| `open`   | before the lock time             | hero, countdown, prediction form, live timeline board              |
+| `locked` | after 2026-08-19 23:59 SAST      | read-only board + "locked" banner (lock also enforced server-side) |
+| `born`   | when `config.birth` is filled in | name reveal, baby photo, leaderboard, confetti 🎉                  |
 
-To learn more about Next.js, take a look at the following resources:
+To flip to the born phase, fill in `config.birth` and redeploy — see the
+**born-day runbook** in [`docs/RUNBOOK.md`](docs/RUNBOOK.md).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Scripts
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+pnpm dev            # dev server (Turbopack)
+pnpm build          # production build
+pnpm lint           # oxlint
+pnpm format         # oxfmt (write)  ·  pnpm format:check to verify
+```
 
-## Deploy on Vercel
+## Project layout
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```
+src/config.ts        phase source of truth (open/locked/born)
+convex/              schema + functions (submit/get predictions), server-side lock
+app/                 layout, page (per-phase), components, time helpers, OG image
+public/              add caitlyn.jpg and baby.jpg here
+docs/                PLAN.md (design), HANDOVER.md (state + setup), RUNBOOK.md (ops)
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Docs
+
+- [`docs/HANDOVER.md`](docs/HANDOVER.md) — current state, setup, and what's left for Barry
+- [`docs/RUNBOOK.md`](docs/RUNBOOK.md) — launch-day and born-day step-by-step
+- [`docs/PLAN.md`](docs/PLAN.md) — architecture and design decisions
+- [`SPEC.md`](SPEC.md) — the original product spec
