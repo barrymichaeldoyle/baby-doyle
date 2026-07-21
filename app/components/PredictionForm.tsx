@@ -303,7 +303,6 @@ export function PredictionForm({ initialToken = "" }: { initialToken?: string })
                     ? "border-rose-400 bg-rose-50/50 focus:border-rose-500 focus:ring-rose-200"
                     : ""
                 }`}
-                placeholder="e.g. Aunt Sue"
               />
             </div>
 
