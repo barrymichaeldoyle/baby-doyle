@@ -4,7 +4,7 @@ import { ImageResponse } from "next/og";
 // Note: satori supports flexbox + a subset of CSS only, and emoji may not
 // render, so the heart is drawn as inline SVG.
 
-export const alt = "Baby Doyle — guess when he'll arrive!";
+export const alt = "Baby Doyle: guess when he'll arrive!";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 

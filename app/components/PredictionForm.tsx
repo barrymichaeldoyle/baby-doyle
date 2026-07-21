@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
+import { config } from "@/src/config";
 import { formatSast, sastInputToUtcMs, utcMsToInputs } from "../lib/time";
 
 // Card wrapper shared with the confirmation view.
@@ -31,8 +32,10 @@ export function PredictionForm() {
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [date, setDate] = useState("");
-  const [time, setTime] = useState("");
+  // Default to the due date at noon so the inputs aren't blank. It's just a
+  // starting point; the "≈ days to go" nudge encourages guessing around it.
+  const [date, setDate] = useState(config.dueDate);
+  const [time, setTime] = useState("12:00");
 
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -77,7 +80,7 @@ export function PredictionForm() {
 
     const guessedAt = sastInputToUtcMs(date, time);
     if (!Number.isFinite(guessedAt))
-      return setError("That date and time didn't look right — try again.");
+      return setError("That date and time didn't look right. Give it another go.");
 
     setSubmitting(true);
     try {
@@ -118,7 +121,7 @@ export function PredictionForm() {
     <Card>
       <h2 className="mb-1 text-xl font-extrabold text-slate-800">Make your guess</h2>
       <p className="mb-5 text-sm text-slate-500">
-        When will baby Doyle arrive? Pick the day and time (to the minute).
+        When do you think he&apos;ll arrive? Pick a day and time.
       </p>
 
       <form onSubmit={onSubmit} className="flex flex-col gap-4">
@@ -168,12 +171,12 @@ export function PredictionForm() {
           </p>
           {lookupTouched && existing === null && (
             <p className="mt-1 text-xs font-semibold text-slate-500">
-              No guess found for that email yet — fill in the form below.
+              No guess saved for that email yet. Fill in the form below.
             </p>
           )}
           {existing && (
             <p className="mt-1 text-xs font-semibold text-baby-600">
-              Loaded your guess — edit it below and save again.
+              Found your guess! Change it below and save again.
             </p>
           )}
         </div>

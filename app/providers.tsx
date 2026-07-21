@@ -26,9 +26,9 @@ function SetupNotice() {
         to connect the app to Convex.
       </p>
       <p className="text-sm text-slate-500">
-        Run <code className="rounded bg-white px-1.5 py-0.5 font-mono">npx convex dev</code> — it
-        writes the URL into <code className="font-mono">.env.local</code> for you. See{" "}
-        <code className="font-mono">docs/HANDOVER.md</code>.
+        Run <code className="rounded bg-white px-1.5 py-0.5 font-mono">npx convex dev</code> to
+        generate it. That writes the URL into <code className="font-mono">.env.local</code> for you.
+        See <code className="font-mono">docs/HANDOVER.md</code>.
       </p>
     </div>
   );

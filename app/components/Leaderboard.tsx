@@ -22,7 +22,7 @@ export function Leaderboard({ actualBirthAt }: { actualBirthAt: number }) {
   return (
     <section className="rounded-3xl bg-white/90 p-6 shadow-sm ring-1 ring-baby-100">
       <h2 className="mb-1 text-xl font-extrabold text-slate-800">🏆 Leaderboard</h2>
-      <p className="mb-4 text-sm text-slate-500">Closest guess to the real arrival wins!</p>
+      <p className="mb-4 text-sm text-slate-500">Closest guess to his arrival wins!</p>
 
       {predictions === undefined ? (
         <p className="py-8 text-center text-slate-400">Loading results…</p>

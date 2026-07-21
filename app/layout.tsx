@@ -11,8 +11,7 @@ const nunito = Nunito({
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 const title = "Baby Doyle 💙";
-const description =
-  "Guess the day and time baby Doyle makes his big arrival! Due 9 September 2026.";
+const description = "Guess the day and time Baby Doyle will arrive. Due 9 September 2026.";
 
 export const metadata: Metadata = {
   // Base URL for resolving the auto-generated OG/Twitter image to an absolute

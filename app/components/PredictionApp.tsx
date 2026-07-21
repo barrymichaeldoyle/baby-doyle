@@ -12,7 +12,7 @@ function LockedBanner() {
       </div>
       <h2 className="mt-2 text-xl font-extrabold text-slate-800">Predictions are locked!</h2>
       <p className="mt-1 text-slate-600">
-        No more guesses — now we wait. <span aria-hidden>👶💙</span>
+        That&apos;s all the guesses in. Now we wait! <span aria-hidden>👶💙</span>
       </p>
     </section>
   );

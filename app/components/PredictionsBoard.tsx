@@ -81,14 +81,14 @@ export function PredictionsBoard() {
         )}
       </div>
       <p className="mb-4 text-sm text-slate-500">
-        Tap a day to see who guessed it. Updates live. <span aria-hidden>💙</span>
+        Tap a day to see who picked it. <span aria-hidden>💙</span>
       </p>
 
       {predictions === undefined ? (
         <p className="py-8 text-center text-slate-400">Loading the board…</p>
       ) : count === 0 ? (
         <p className="py-8 text-center text-slate-500">
-          No guesses yet — be the first! <span aria-hidden>🎉</span>
+          No guesses yet. Be the first! <span aria-hidden>🎉</span>
         </p>
       ) : (
         <>

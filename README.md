@@ -1,7 +1,7 @@
 # Baby Doyle 💙
 
 A mobile-first web app where friends & family predict the day and time (to the
-minute) baby Doyle arrives. Due **9 September 2026**; launching at the baby
+minute) Baby Doyle arrives. Due **9 September 2026**; launching at the baby
 shower on 1 August 2026.
 
 - **Stack:** Next.js 16 (App Router) · Convex (realtime DB + functions) ·

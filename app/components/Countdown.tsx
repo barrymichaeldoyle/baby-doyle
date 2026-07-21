@@ -30,6 +30,9 @@ export function Countdown({ dueDate }: { dueDate: string }) {
   } else if (days > 0) {
     big = (
       <>
+        <span className="text-2xl font-bold text-baby-400" aria-hidden>
+          ≈
+        </span>
         <span className="text-3xl font-extrabold tabular-nums text-baby-600">{days}</span>
         <span className="text-lg font-bold text-slate-600">
           {days === 1 ? "day to go" : "days to go"}
