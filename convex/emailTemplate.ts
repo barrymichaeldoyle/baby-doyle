@@ -100,7 +100,7 @@ export function guessEmail({
   <div style="max-width:480px;margin:0 auto;padding:24px;">
     <div style="background:#ffffff;border-radius:20px;padding:28px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,0.06);">
       <img src="${escapeHtml(photoUrl)}" width="144" height="144" alt="Caitlyn" style="display:block;width:144px;height:144px;box-sizing:border-box;margin:4px auto 24px;border:4px solid #93c5fd;border-radius:999px;box-shadow:0 0 0 4px #bfdbfe,0 4px 10px rgba(30,64,175,0.16);object-fit:cover;background:#dbeafe;overflow:hidden;text-align:center;line-height:136px;font-size:14px;font-weight:700;color:#2563eb;" />
-      <h1 style="margin:0 0 8px;font-size:22px;color:#1e293b;">Baby Doyle 💙</h1>
+      <h1 style="margin:0 0 8px;font-size:22px;color:#1e293b;">💙 Baby Doyle 💙</h1>
       <p style="margin:0 0 16px;font-size:16px;">${escapeHtml(c.lead)}</p>
       <p style="margin:0 0 6px;font-size:14px;color:#64748b;">${escapeHtml(c.guessLabel)}</p>
       <p style="margin:0 0 20px;font-size:20px;font-weight:800;color:#2563eb;">${escapeHtml(guess)}</p>
