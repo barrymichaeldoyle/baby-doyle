@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { config } from "@/src/config";
+import { burstConfetti } from "../lib/confetti";
 import { formatSast, sastInputToUtcMs, utcMsToInputs } from "../lib/time";
 
 // Card wrapper shared with the confirmation view.
@@ -93,6 +94,7 @@ export function PredictionForm() {
     try {
       await submit({ name: cleanName, email: email.trim(), guessedAt });
       setConfirmed({ name: cleanName, guessedAt });
+      void burstConfetti(800); // celebrate every guess, not just the winners
     } catch (err) {
       setError(humanizeError(err));
     } finally {

@@ -14,6 +14,8 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' blob: data:",
   "font-src 'self'",
+  // canvas-confetti renders in a Web Worker created from a blob: URL.
+  "worker-src 'self' blob:",
   "connect-src 'self' https://*.convex.cloud wss://*.convex.cloud",
   "object-src 'none'",
   "base-uri 'self'",
