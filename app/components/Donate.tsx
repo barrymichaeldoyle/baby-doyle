@@ -80,7 +80,7 @@ export function Donate() {
       <button
         type="button"
         onClick={openModal}
-        className="min-h-10 rounded-full bg-white/70 px-4 py-2 text-sm font-bold text-baby-600 shadow-sm ring-1 ring-baby-200 transition-all hover:-translate-y-0.5 hover:bg-white hover:shadow-md hover:ring-baby-300"
+        className="min-h-10 rounded-full bg-white/70 px-4 py-2 text-sm font-bold text-baby-600 shadow-sm ring-1 ring-baby-200 transition-colors hover:bg-white hover:ring-baby-300"
       >
         <span aria-hidden>🎁</span> Spoil the baby
       </button>
