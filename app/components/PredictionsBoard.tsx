@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { config, GUESS_MAX_DATE, GUESS_MIN_DATE } from "@/src/config";
@@ -57,7 +57,6 @@ export function PredictionsBoard() {
     return segs;
   }, [overviewDays]);
 
-  const [selected, setSelected] = useState<string | null>(null);
   const count = predictions?.length ?? 0;
 
   return (
@@ -121,84 +120,43 @@ export function PredictionsBoard() {
             </p>
           </div>
 
-          <p className="mb-3 text-sm text-slate-500">
-            Tap a day below to see who picked it <span aria-hidden>💙</span>
-          </p>
-
-          <ul className="flex flex-col gap-1.5">
+          {/* Every guess, grouped by day. Small enough to show all at once. */}
+          <div className="flex flex-col gap-2">
             {days.map((day) => {
-              const n = day.guesses.length;
               const isDue = day.key === dueKey;
-              const isOpen = selected === day.key;
-              const accent = isDue ? "ring-pink-200" : "ring-baby-200";
+              const sorted = [...day.guesses].sort((a, b) => a.guessedAt - b.guessedAt);
               return (
-                <li
+                <div
                   key={day.key}
-                  className={`overflow-hidden rounded-2xl transition-shadow ${
-                    isOpen ? `ring-2 ${accent}` : isDue ? `ring-2 ${accent}` : ""
-                  }`}
+                  className={`rounded-2xl bg-baby-50 p-4 ${isDue ? "ring-2 ring-pink-200" : ""}`}
                 >
-                  <button
-                    type="button"
-                    onClick={() => setSelected(isOpen ? null : day.key)}
-                    aria-expanded={isOpen}
-                    aria-label={`${formatSastDate(day.ms)}${isDue ? " (due date)" : ""}, ${n} ${n === 1 ? "guess" : "guesses"}`}
-                    className={`flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left transition-colors ${
-                      isOpen ? "bg-baby-100" : "bg-baby-50 hover:bg-baby-100"
-                    }`}
-                  >
-                    <span className="w-24 shrink-0 text-sm font-bold text-slate-700">
+                  <div className="mb-2 flex items-baseline justify-between gap-2">
+                    <h3 className="text-sm font-extrabold text-slate-700">
                       {formatSastDate(day.ms)}
                       {isDue && (
-                        <span className="block text-[10px] font-bold text-pink-500">due date</span>
+                        <span className="ml-2 rounded-full bg-pink-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-pink-500">
+                          due date
+                        </span>
                       )}
+                    </h3>
+                    <span className="shrink-0 text-xs font-bold text-baby-600">
+                      {day.guesses.length}
                     </span>
-                    <span className="relative h-3 flex-1 overflow-hidden rounded-full bg-white">
-                      <span
-                        className={`absolute inset-y-0 left-0 rounded-full ${isDue ? "bg-pink-300" : "bg-baby-400"}`}
-                        style={{ width: `${Math.max(12, (n / maxCount) * 100)}%` }}
-                      />
-                    </span>
-                    <span className="w-5 shrink-0 text-right text-base font-extrabold text-baby-600">
-                      {n}
-                    </span>
-                  </button>
-
-                  {/* Height animates via grid-template-rows 0fr -> 1fr. Reduced
-                    motion is handled globally in globals.css. */}
-                  <div
-                    className={`grid transition-[grid-template-rows] duration-300 ease-out ${
-                      isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
-                    }`}
-                  >
-                    <div className="overflow-hidden">
-                      <ul
-                        className={`flex flex-col gap-1.5 border-t px-4 py-3 pl-6 transition-opacity duration-200 ${
-                          isDue ? "border-pink-100 bg-pink-50/50" : "border-baby-100 bg-white"
-                        } ${isOpen ? "opacity-100" : "opacity-0"}`}
-                      >
-                        {[...day.guesses]
-                          .sort((a, b) => a.guessedAt - b.guessedAt)
-                          .map((g) => (
-                            <li
-                              key={g.id}
-                              className="flex items-center justify-between gap-3 text-sm"
-                            >
-                              <span className="truncate font-semibold text-slate-700">
-                                {g.name}
-                              </span>
-                              <span className="shrink-0 tabular-nums text-slate-500">
-                                {timeOf(g.guessedAt)}
-                              </span>
-                            </li>
-                          ))}
-                      </ul>
-                    </div>
                   </div>
-                </li>
+                  <ul className="flex flex-col gap-1.5">
+                    {sorted.map((g) => (
+                      <li key={g.id} className="flex items-baseline justify-between gap-3 text-sm">
+                        <span className="truncate font-semibold text-slate-700">{g.name}</span>
+                        <span className="shrink-0 tabular-nums text-slate-500">
+                          {timeOf(g.guessedAt)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               );
             })}
-          </ul>
+          </div>
         </>
       )}
     </section>
