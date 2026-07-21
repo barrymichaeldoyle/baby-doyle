@@ -9,9 +9,9 @@ Last updated: 2026-07-21.
 ## TL;DR
 
 The whole app is built (all six milestones' worth of UI + Convex functions) and
-**runs locally against the Convex dev deployment** — verified end-to-end (submit,
-upsert-by-email, email-safe queries, validation, lock). Remaining before launch:
-add two photos, and provision + deploy to **production** (Milestone 6).
+**runs locally against the Convex dev deployment**, verified end-to-end (submit,
+upsert-by-email, email-safe queries, validation, lock). Remaining before it goes
+live: add two photos, and provision + deploy to **production** (Milestone 6).
 
 ## What's done
 

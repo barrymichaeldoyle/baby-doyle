@@ -1,8 +1,9 @@
 # Baby Doyle 💙
 
 A mobile-first web app where friends & family predict the day and time (to the
-minute) Baby Doyle arrives. Due **9 September 2026**; launching at the baby
-shower on 1 August 2026.
+minute) Baby Doyle arrives. Due **9 September 2026**. Ship it whenever it's
+ready (sooner is better); the **1 August 2026 baby shower** is a hard deadline
+and the day the most guesses will come in.
 
 - **Stack:** Next.js 16 (App Router) · Convex (realtime DB + functions) ·
   Tailwind CSS v4 · deployed on Vercel
@@ -56,6 +57,6 @@ docs/                PLAN.md (design), HANDOVER.md (state + setup), RUNBOOK.md (
 ## Docs
 
 - [`docs/HANDOVER.md`](docs/HANDOVER.md) — current state, setup, and what's left for Barry
-- [`docs/RUNBOOK.md`](docs/RUNBOOK.md) — launch-day and born-day step-by-step
+- [`docs/RUNBOOK.md`](docs/RUNBOOK.md) — deploy and born-day step-by-step
 - [`docs/PLAN.md`](docs/PLAN.md) — architecture and design decisions
 - [`SPEC.md`](SPEC.md) — the original product spec

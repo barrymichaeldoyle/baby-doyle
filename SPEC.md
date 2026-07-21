@@ -4,8 +4,9 @@
 
 A mobile-first web app where friends & family predict the birth date and
 time (to the minute) of Caitlyn & Barry Doyle's baby boy, due 9 Sep 2026.
-Launching at the baby shower on 1 Aug 2026. Users are largely
-non-technical and older — prioritize simplicity, large touch targets,
+Release as soon as it's ready; the 1 Aug 2026 baby shower is a hard deadline
+and the day the most guesses will come in. Users are largely
+non-technical and older, so prioritize simplicity, large touch targets,
 and clear copy.
 
 ## Stack

@@ -15,9 +15,11 @@ app shows an emoji (🤰 / 👶) — nothing breaks.
 
 ---
 
-## B. First-time deploy to production (before the 1 Aug baby shower)
+## B. First-time deploy to production (do this early)
 
-Do this once, ahead of the shower.
+Do this once, as soon as the app is ready. Sooner is better. The 1 Aug baby
+shower is a hard deadline and the busiest day for guesses, not the launch
+moment, so there's no reason to wait for it.
 
 1. **Push to GitHub** (if not already):
 
@@ -33,7 +35,7 @@ Do this once, ahead of the shower.
    ```
 
    This pushes the schema + functions to a **prod** deployment (separate data
-   from dev — it starts empty). Copy the printed prod URL
+   from dev, so it starts empty). Copy the printed prod URL
    (`https://<name>.convex.cloud`).
 
 3. **Import the repo in Vercel** (vercel.com → New Project → pick the repo).
@@ -43,11 +45,11 @@ Do this once, ahead of the shower.
    - `NEXT_PUBLIC_CONVEX_URL` = the prod Convex URL from step 2
    - `NEXT_PUBLIC_SITE_URL` = your Vercel URL, e.g. `https://baby-doyle.vercel.app`
      (used for the social share image; optional but nice)
-   - Convex's Vercel integration can also set the URL for you — either way works.
+   - Convex's Vercel integration can also set the URL for you. Either way works.
 
 5. **Deploy.** Open the URL on a phone and sanity-check: hero, countdown, submit
-   a test guess, see it on the board. Then clear test data (see §E) before the
-   shower if you like.
+   a test guess, see it on the board. Then clear test data (see §G) once you're
+   happy, so everyone starts from a clean board.
 
 > **Tip:** Convex has an official Vercel integration that wires
 > `CONVEX_DEPLOY_KEY` so `npx convex deploy` runs as part of the Vercel build.
@@ -55,10 +57,11 @@ Do this once, ahead of the shower.
 
 ---
 
-## C. Launch at the shower (1 Aug)
+## C. The baby shower (1 Aug) — peak day
 
-Nothing to do if B is done — the app is already `open`. Just share the URL /
-QR code. Predictions stay open until the lock.
+Nothing special to do here if B is done. The app has been live and `open` since
+you deployed. The shower is just when to make sure everyone has the URL / QR
+code, since it's the busiest guessing day. Predictions stay open until the lock.
 
 ---
 
