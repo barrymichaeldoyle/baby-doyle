@@ -40,6 +40,7 @@ To flip to the born phase, fill in `config.birth` and redeploy. See the
 ```bash
 pnpm dev            # dev server (Turbopack)
 pnpm build          # production build
+pnpm test           # vitest (time helpers + Convex functions)
 pnpm lint           # oxlint
 pnpm format         # oxfmt (write)  ·  pnpm format:check to verify
 ```

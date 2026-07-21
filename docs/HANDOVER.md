@@ -36,6 +36,9 @@ live: add two photos, and provision + deploy to **production** (Milestone 6).
   "1 day off" + confetti). Only console message is the expected photo 404.
 - **Verified backend**: `npx convex run` confirmed submit/upsert/validation/
   email-privacy all work against the real deployment.
+- **Tests**: `pnpm test` (vitest) covers the SAST time helpers (conversion,
+  round-trip, diff formatting) and the Convex functions (upsert, email privacy,
+  validation, lock). 18 tests, all green.
 - **Tooling**: `pnpm lint` (oxlint), `pnpm format:check` (oxfmt), and
   `tsc --noEmit` all pass clean.
 

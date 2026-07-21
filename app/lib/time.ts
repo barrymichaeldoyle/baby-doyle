@@ -34,7 +34,8 @@ function sastParts(ms: number): SastParts {
     weekday: "short",
   });
   const parts = Object.fromEntries(dtf.formatToParts(ms).map((p) => [p.type, p.value]));
-  const monthShort = new Intl.DateTimeFormat("en-GB", {
+  // en-US keeps every month to three letters ("Sep", not en-GB's "Sept").
+  const monthShort = new Intl.DateTimeFormat("en-US", {
     timeZone: SAST_TZ,
     month: "short",
   }).format(ms);
