@@ -95,29 +95,3 @@ export function formatDiff(ms: number): string {
 
   return `${parts.join(", ")} off`;
 }
-
-export type Countdown = {
-  days: number;
-  hours: number;
-  minutes: number;
-  seconds: number;
-  passed: boolean;
-};
-
-/** Break a remaining-ms span into days/hours/minutes/seconds. */
-export function countdownParts(targetMs: number, now: number): Countdown {
-  const diff = targetMs - now;
-  if (diff <= 0) {
-    return { days: 0, hours: 0, minutes: 0, seconds: 0, passed: true };
-  }
-  const seconds = Math.floor(diff / 1000) % 60;
-  const minutes = Math.floor(diff / 60000) % 60;
-  const hours = Math.floor(diff / 3600000) % 24;
-  const days = Math.floor(diff / 86400000);
-  return { days, hours, minutes, seconds, passed: false };
-}
-
-/** Midnight SAST on the due date (YYYY-MM-DD) as UTC ms — the countdown target. */
-export function dueDateToUtcMs(dueDate: string): number {
-  return Date.parse(`${dueDate}T00:00:00${SAST_OFFSET}`);
-}
