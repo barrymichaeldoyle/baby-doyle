@@ -11,6 +11,7 @@ const SAMPLE_NAME = "Barry Doyle";
 const SAMPLE_GUESS = formatSast(Date.UTC(2026, 8, 9, 10, 30));
 const SAMPLE_PREVIOUS = formatSast(Date.UTC(2026, 8, 5, 12, 0));
 const SAMPLE_UPDATE_URL = predictionUrl("http://localhost:3000", "sample-token-1234");
+const SAMPLE_PHOTO_URL = "http://localhost:3000/caitlyn.jpg";
 
 const VARIANTS: { kind: EmailKind; label: string; previousGuess?: string }[] = [
   { kind: "welcome", label: "Welcome (first guess)" },
@@ -42,6 +43,7 @@ export default function EmailPreviewPage() {
             guess: SAMPLE_GUESS,
             previousGuess: variant.previousGuess,
             updateUrl: SAMPLE_UPDATE_URL,
+            photoUrl: SAMPLE_PHOTO_URL,
           });
 
           return (

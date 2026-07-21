@@ -73,6 +73,7 @@ export type GuessEmailArgs = {
   /** Prior guess, only for updates and only when it actually changed. */
   previousGuess?: string;
   updateUrl: string;
+  photoUrl: string;
 };
 
 export type GuessEmail = { subject: string; html: string; text: string };
@@ -83,6 +84,7 @@ export function guessEmail({
   guess,
   previousGuess,
   updateUrl,
+  photoUrl,
 }: GuessEmailArgs): GuessEmail {
   const first = firstName(name);
   const c = copyFor(kind, first, guess);
@@ -96,7 +98,8 @@ export function guessEmail({
 <html><body style="margin:0;background:#eff6ff;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#1e293b;">
   <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${escapeHtml(c.preheader)}</div>
   <div style="max-width:480px;margin:0 auto;padding:24px;">
-    <div style="background:#ffffff;border-radius:20px;padding:28px;box-shadow:0 1px 4px rgba(0,0,0,0.06);">
+    <div style="background:#ffffff;border-radius:20px;padding:28px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,0.06);">
+      <img src="${escapeHtml(photoUrl)}" width="144" height="144" alt="Caitlyn during her pregnancy" style="display:block;width:144px;height:144px;box-sizing:border-box;margin:4px auto 24px;border:4px solid #93c5fd;border-radius:999px;box-shadow:0 0 0 4px #bfdbfe,0 4px 10px rgba(30,64,175,0.16);object-fit:cover;" />
       <h1 style="margin:0 0 8px;font-size:22px;color:#1e293b;">Baby Doyle 💙</h1>
       <p style="margin:0 0 16px;font-size:16px;">${escapeHtml(c.lead)}</p>
       <p style="margin:0 0 6px;font-size:14px;color:#64748b;">${escapeHtml(c.guessLabel)}</p>

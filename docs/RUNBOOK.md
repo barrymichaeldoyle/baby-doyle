@@ -62,22 +62,26 @@ moment, so there's no reason to wait for it.
 
 ### Point baby.barrymichaeldoyle.com at Vercel
 
-The domain lives on Squarespace; we just add a subdomain that points at Vercel.
+Squarespace is only the registrar; **Netlify DNS is authoritative** for
+`barrymichaeldoyle.com` (its nameservers are `dns*.p06.nsone.net`). DNS records
+go in Netlify. We just add a subdomain that points at Vercel.
 
 1. In **Vercel** → Project → **Settings → Domains**, add
    `baby.barrymichaeldoyle.com`. Vercel shows the DNS record it wants (a CNAME
-   to `cname.vercel-dns.com`).
-2. In **Squarespace** → the domain's **DNS settings** → add a record:
+   to a `*.vercel-dns.com` target).
+2. In **Netlify** → the domain's **DNS settings** → add a record:
    - Type: `CNAME`
    - Host / Name: `baby`
-   - Data / Value: `cname.vercel-dns.com` (use whatever Vercel showed)
+   - Data / Value: the target Vercel showed (e.g. `cname.vercel-dns.com`)
 3. Wait for it to verify (usually minutes, up to a few hours). Vercel issues the
    HTTPS certificate automatically.
 4. Set `NEXT_PUBLIC_SITE_URL=https://baby.barrymichaeldoyle.com` in Vercel and
    redeploy so the social preview image uses the real domain.
 
-> This subdomain is independent of your main Squarespace site; it won't affect
+> This subdomain is independent of the main site; it won't affect
 > `barrymichaeldoyle.com` itself.
+
+*(Done — `baby.barrymichaeldoyle.com` is live over HTTPS.)*
 
 ---
 
@@ -157,37 +161,42 @@ function in the app itself.
 
 ---
 
-## H. Welcome email (optional but nice)
+## H. Guess emails (optional but nice)
 
-When a **new** email address makes a guess, the app sends a one-time
-confirmation from `barry@barrymichaeldoyle.com` (returning guests who edit don't
-get re-emailed). It's sent via [Resend](https://resend.com) from a Convex action
-(`convex/emails.ts`) scheduled after the guess saves, so a mail problem can never
-fail someone's guess. Until you set it up, it's a safe no-op.
+When a **new** email address makes a guess, the app sends a one-time confirmation
+from `barry@barrymichaeldoyle.com`; when someone **changes** an existing guess it
+sends a short "guess updated" note (re-saving the same guess, or just fixing a
+name, stays quiet). Both go through one Convex action (`convex/emails.ts`) via
+[Resend](https://resend.com), scheduled after the guess saves so a mail problem
+can never fail someone's guess. Until you set it up, it's a safe no-op.
 
 Setup:
 
 1. **Create a Resend account** and **add the domain** `barrymichaeldoyle.com`.
    Resend shows a set of DNS records (DKIM `TXT`, an SPF/MX record, optionally
    DMARC).
-2. **Add those records in Squarespace** (the domain's DNS settings), then click
+2. **Add those records in Netlify DNS** — Netlify's nameservers are authoritative
+   for `barrymichaeldoyle.com` (Squarespace is only the registrar). Then click
    verify in Resend. This lets you send as any `@barrymichaeldoyle.com` address.
-3. **Create a Resend API key** and set it on the **Convex** deployment (not
-   Vercel, since the action runs in Convex):
+   *(Done — the domain is verified.)*
+3. **Create a Resend API key** and set the email env vars on the **Convex**
+   deployment (not Vercel, since the action runs in Convex). Set them on **prod**
+   for the live site with `--prod`:
    ```bash
-   npx convex env set RESEND_API_KEY re_xxx
-   # optional, defaults to "Baby Doyle <barry@barrymichaeldoyle.com>":
-   npx convex env set WELCOME_EMAIL_FROM "Baby Doyle <barry@barrymichaeldoyle.com>"
-   # optional, defaults to the production site:
-   npx convex env set WELCOME_EMAIL_SITE_URL "https://baby.barrymichaeldoyle.com"
+   npx convex env set RESEND_API_KEY re_xxx --prod
+   npx convex env set WELCOME_EMAIL_FROM "Barry & Caitlyn <barry@barrymichaeldoyle.com>" --prod
+   npx convex env set WELCOME_EMAIL_SITE_URL "https://baby.barrymichaeldoyle.com" --prod
    ```
-   Set these on the **prod** deployment for the live site (`npx convex env set
---prod ...`), and/or dev to test.
-4. **Preview locally:** run `pnpm dev` and open
-   `http://localhost:3000/email-preview`. The page uses the same template as
-   Resend and returns a 404 outside development.
-5. **Test delivery:** submit a guess with a fresh email and confirm the mail arrives.
-   Watch `npx convex logs` if it doesn't. The free Resend tier is plenty for a
-   family app.
+   `WELCOME_EMAIL_FROM` and `WELCOME_EMAIL_SITE_URL` have sensible code defaults
+   (the same values shown above), so the emails work even if unset — but set them
+   explicitly so the env, not a hardcoded fallback, is the source of truth. The
+   `WELCOME_EMAIL_SITE_URL` is what builds the email's photo URL and the `?t=`
+   edit link, so it must be the real public site in prod. Check what's set with
+   `npx convex env list --prod`.
+4. **Preview / test:** open `http://localhost:3000/email-preview` for a no-send
+   HTML preview, or follow **[EMAIL-TESTING.md](./EMAIL-TESTING.md)** to send real
+   test emails from the **dev** deployment without touching prod guests. Watch
+   `npx convex logs` if a send doesn't arrive.
 
-To change the email copy, edit `convex/emails.ts`.
+To change the email copy or layout, edit `convex/emailTemplate.ts` (the action in
+`convex/emails.ts` just wires it to Resend).

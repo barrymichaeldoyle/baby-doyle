@@ -35,6 +35,7 @@ export const sendGuessEmail = internalAction({
       previousGuess:
         args.previousGuessedAt !== undefined ? formatSast(args.previousGuessedAt) : undefined,
       updateUrl: predictionUrl(siteUrl, args.token),
+      photoUrl: new URL("/caitlyn.jpg", siteUrl).toString(),
     });
 
     const res = await fetch("https://api.resend.com/emails", {

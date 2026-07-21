@@ -2,9 +2,10 @@ import { describe, expect, it } from "vitest";
 import { formatSast, guessEmail, predictionUrl } from "./emailTemplate";
 
 const updateUrl = "https://baby.example.com/?t=sample-token-1234";
+const photoUrl = "https://baby.example.com/caitlyn.jpg";
 
 function welcome(name: string, guess = "Wed 9 Sep, 12:30") {
-  return guessEmail({ kind: "welcome", name, guess, updateUrl });
+  return guessEmail({ kind: "welcome", name, guess, updateUrl, photoUrl });
 }
 
 describe("guess email template", () => {
@@ -47,6 +48,7 @@ describe("guess email template", () => {
       guess: "Wed 9 Sep, 12:30",
       previousGuess: "Sat 5 Sep, 12:00",
       updateUrl,
+      photoUrl,
     });
 
     expect(first.subject).toContain("is in");
@@ -57,5 +59,17 @@ describe("guess email template", () => {
     // The prior guess is shown only on updates.
     expect(changed.html).toContain("Sat 5 Sep, 12:00");
     expect(first.html).not.toContain("Previously");
+  });
+
+  it("includes Caitlyn's photo with descriptive fallback text", () => {
+    const { html } = welcome("Barry");
+
+    expect(html).toContain(`src="${photoUrl}"`);
+    expect(html).toContain('alt="Caitlyn during her pregnancy"');
+    expect(html).toContain("border:4px solid #93c5fd");
+  });
+
+  it("centers the email card content", () => {
+    expect(welcome("Barry").html).toContain("padding:28px;text-align:center");
   });
 });
