@@ -121,31 +121,34 @@ export function PredictionsBoard() {
           </div>
 
           {/* Every guess, grouped by day. Small enough to show all at once. */}
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-4">
             {days.map((day) => {
               const isDue = day.key === dueKey;
               const sorted = [...day.guesses].sort((a, b) => a.guessedAt - b.guessedAt);
               return (
-                <div
-                  key={day.key}
-                  className={`rounded-2xl bg-baby-50 p-4 ${isDue ? "ring-2 ring-pink-200" : ""}`}
-                >
-                  <div className="mb-2 flex items-baseline justify-between gap-2">
-                    <h3 className="text-sm font-extrabold text-slate-700">
+                <div key={day.key}>
+                  <h3 className="mb-1.5 flex items-center gap-2 px-1">
+                    <span
+                      className={`text-sm font-extrabold ${isDue ? "text-pink-500" : "text-slate-700"}`}
+                    >
                       {formatSastDate(day.ms)}
-                      {isDue && (
-                        <span className="ml-2 rounded-full bg-pink-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-pink-500">
-                          due date
-                        </span>
-                      )}
-                    </h3>
-                    <span className="shrink-0 text-xs font-bold text-baby-600">
-                      {day.guesses.length}
                     </span>
-                  </div>
-                  <ul className="flex flex-col gap-1.5">
+                    {isDue && (
+                      <span className="rounded-full bg-pink-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-pink-500">
+                        due date
+                      </span>
+                    )}
+                  </h3>
+                  <ul
+                    className={`divide-y overflow-hidden rounded-2xl ${
+                      isDue ? "divide-pink-100 bg-pink-50/60" : "divide-baby-100 bg-baby-50"
+                    }`}
+                  >
                     {sorted.map((g) => (
-                      <li key={g.id} className="flex items-baseline justify-between gap-3 text-sm">
+                      <li
+                        key={g.id}
+                        className="flex items-baseline justify-between gap-3 px-4 py-2.5 text-sm"
+                      >
                         <span className="truncate font-semibold text-slate-700">{g.name}</span>
                         <span className="shrink-0 tabular-nums text-slate-500">
                           {timeOf(g.guessedAt)}
