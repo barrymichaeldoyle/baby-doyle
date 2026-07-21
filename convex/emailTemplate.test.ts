@@ -13,10 +13,10 @@ describe("guess email template", () => {
     expect(formatSast(Date.UTC(2026, 8, 9, 10, 30))).toBe("Wed 9 Sep, 12:30");
   });
 
-  it("uses the guest's first name in both versions", () => {
-    const { html, text } = welcome("  Barry Doyle  ");
-    expect(html).toContain("Thanks, Barry!");
-    expect(text).toContain("Thanks, Barry!");
+  it("uses the guest's complete display name in both versions", () => {
+    const { html, text } = welcome("  Aunt Sue  ");
+    expect(html).toContain("Thanks, Aunt Sue!");
+    expect(text).toContain("Thanks, Aunt Sue!");
   });
 
   it("escapes guest-controlled HTML", () => {

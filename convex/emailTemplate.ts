@@ -29,8 +29,8 @@ function formatSastDay(ms: number): string {
 
 const LOCK_LABEL = formatSastDay(LOCK_TIME);
 
-function firstName(name: string): string {
-  return name.trim().split(/\s+/)[0] || "friend";
+function displayName(name: string): string {
+  return name.trim() || "friend";
 }
 
 function escapeHtml(value: string): string {
@@ -49,19 +49,19 @@ type Copy = {
   guessLabel: string;
 };
 
-function copyFor(kind: EmailKind, first: string, guess: string): Copy {
+function copyFor(kind: EmailKind, guestName: string, guess: string): Copy {
   if (kind === "update") {
     return {
       subject: "Your Baby Doyle guess is updated 💙",
       preheader: `Your new guess: ${guess}. Change it again any time before ${LOCK_LABEL}.`,
-      lead: `Thanks, ${first}! Your guess has been updated.`,
+      lead: `Thanks, ${guestName}! Your guess has been updated.`,
       guessLabel: "You're now going with:",
     };
   }
   return {
     subject: "Your Baby Doyle guess is in! 💙",
     preheader: `Your guess: ${guess}. Change it any time before ${LOCK_LABEL}.`,
-    lead: `Thanks, ${first}! Your guess is in.`,
+    lead: `Thanks, ${guestName}! Your guess is in.`,
     guessLabel: "You think he'll arrive:",
   };
 }
@@ -86,8 +86,8 @@ export function guessEmail({
   updateUrl,
   photoUrl,
 }: GuessEmailArgs): GuessEmail {
-  const first = firstName(name);
-  const c = copyFor(kind, first, guess);
+  const guestName = displayName(name);
+  const c = copyFor(kind, guestName, guess);
 
   const previousHtml =
     kind === "update" && previousGuess
@@ -115,7 +115,7 @@ export function guessEmail({
       <p style="margin:0;font-size:15px;">With love,<br/>Barry &amp; Caitlyn</p>
     </div>
     <p style="text-align:center;font-size:12px;color:#94a3b8;margin:16px 0 0;">
-      You're getting this because you made a guess on Baby Doyle.<br />We'll only email you about your guess and his arrival.
+      You got this because you made a guess on Baby Doyle.<br />We'll only email you about your guess and his arrival.
     </p>
   </div>
 </body></html>`;
