@@ -20,6 +20,15 @@ export type BirthInfo = {
   photoSrc: string;
 };
 
+/** SA banking details for the footer "Donate" button. Set to null to hide it. */
+export type DonateInfo = {
+  accountHolder: string;
+  bank: string;
+  accountType: string;
+  accountNumber: string;
+  branchCode: string;
+};
+
 // Sanity window for a guessed date (SAST, YYYY-MM-DD). Bounds the date picker
 // and the board's histogram. The server enforces the same window in
 // convex/constants.ts (keep them in sync).
@@ -46,6 +55,15 @@ export const config = {
    *   },
    */
   birth: null as BirthInfo | null,
+
+  /** Optional "chip in" details shown via the footer Donate button. */
+  donate: {
+    accountHolder: "Barry Michael Doyle",
+    bank: "Discovery Bank",
+    accountType: "Current Account",
+    accountNumber: "17801185519",
+    branchCode: "679000",
+  } as DonateInfo | null,
 };
 
 export type Phase = "open" | "locked" | "born";

@@ -300,7 +300,7 @@ export function PredictionForm() {
               disabled={submitting}
               className="min-h-14 rounded-full bg-baby-500 px-6 py-4 text-lg font-extrabold text-white shadow-md transition-colors hover:bg-baby-600 disabled:opacity-60"
             >
-              {submitting ? "Saving…" : foundExisting ? "Update my guess 💙" : "Submit my guess 💙"}
+              {submitting ? "Saving…" : foundExisting ? "Update my guess" : "Submit my guess 💙"}
             </button>
           </form>
         </>

@@ -2,6 +2,7 @@ import { config } from "@/src/config";
 import { Hero } from "./components/Hero";
 import { PredictionApp } from "./components/PredictionApp";
 import { BornView } from "./components/BornView";
+import { Donate } from "./components/Donate";
 
 export default function Home() {
   const birth = config.birth;
@@ -26,8 +27,9 @@ export default function Home() {
         <PredictionApp lockTime={config.lockTime} initiallyLocked={initiallyLocked} />
       )}
 
-      <footer className="pb-4 text-center text-xs text-slate-400">
-        Can&apos;t wait to meet you, little Doylie 💙
+      <footer className="flex flex-col items-center gap-3 pb-4 text-center">
+        <Donate />
+        <p className="text-xs text-slate-400">Can&apos;t wait to meet you, little Doylie 💙</p>
       </footer>
     </main>
   );
