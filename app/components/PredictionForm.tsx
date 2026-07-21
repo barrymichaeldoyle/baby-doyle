@@ -19,11 +19,11 @@ function Card({ children }: { children: React.ReactNode }) {
 const inputClass =
   "w-full rounded-2xl border border-baby-200 bg-white px-4 py-3 text-base text-slate-800 shadow-sm outline-none focus:border-baby-400 focus:ring-2 focus:ring-baby-200";
 const labelClass = "block text-sm font-bold text-slate-700";
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Pull a readable message out of a Convex mutation error. */
 function humanizeError(err: unknown): string {
   const raw = err instanceof Error ? err.message : String(err);
-  // Convex wraps thrown errors; grab the text after the last "Error: ".
   const match = raw.match(/Error:\s*([^\n]+)/);
   return (match ? match[1] : raw).trim();
 }
@@ -31,49 +31,75 @@ function humanizeError(err: unknown): string {
 export function PredictionForm() {
   const submit = useMutation(api.predictions.submitPrediction);
 
-  const [name, setName] = useState("");
+  // Two steps: enter email, then fill in the details. Entering email first lets
+  // us quietly preload a returning guest's name and guess.
+  const [step, setStep] = useState<"email" | "details">("email");
+
   const [email, setEmail] = useState("");
-  // Default to the due date at noon so the inputs aren't blank. It's just a
-  // starting point; the "≈ days to go" nudge encourages guessing around it.
+  const [name, setName] = useState("");
+  // Default the guess to the due date at noon so the inputs aren't blank.
   const [date, setDate] = useState(config.dueDate);
   const [time, setTime] = useState("12:00");
 
+  const [foundExisting, setFoundExisting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [confirmed, setConfirmed] = useState<{
-    name: string;
-    guessedAt: number;
-  } | null>(null);
+  const [confirmed, setConfirmed] = useState<{ name: string; guessedAt: number } | null>(null);
 
-  // Load-existing-guess flow.
+  // Email lookup drives step 1 -> step 2.
   const [lookupEmail, setLookupEmail] = useState<string | null>(null);
-  const [lookupTouched, setLookupTouched] = useState(false);
+  const [looking, setLooking] = useState(false);
   const existing = useQuery(
     api.predictions.getMyPrediction,
     lookupEmail ? { email: lookupEmail } : "skip",
   );
 
+  // Once the lookup resolves, advance to the details step (prefilled if known).
   useEffect(() => {
+    if (!looking || existing === undefined) return;
     if (existing) {
       setName(existing.name);
       const inputs = utcMsToInputs(existing.guessedAt);
       setDate(inputs.date);
       setTime(inputs.time);
+      setFoundExisting(true);
+    } else {
+      setFoundExisting(false);
     }
-  }, [existing]);
+    setLooking(false);
+    setStep("details");
+  }, [looking, existing]);
 
-  // Move focus to the confirmation when it appears, so keyboard and screen
-  // reader users land on the result instead of a detached page.
+  // Focus management: land on the new step / the confirmation.
+  const detailsRef = useRef<HTMLDivElement>(null);
   const confirmRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (step === "details") detailsRef.current?.focus();
+  }, [step]);
   useEffect(() => {
     if (confirmed) confirmRef.current?.focus();
   }, [confirmed]);
 
-  function loadMyGuess() {
+  function onContinue(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
     const clean = email.trim().toLowerCase();
-    if (!clean) return;
-    setLookupTouched(true);
+    if (!clean) return setError("Please enter your email.");
+    if (!EMAIL_RE.test(clean)) return setError("Please enter a valid email address.");
+    setEmail(clean);
     setLookupEmail(clean);
+    setLooking(true);
+  }
+
+  function editEmail(next: string) {
+    setEmail(next);
+    // Changing the email discards a preloaded guess so it can't linger.
+    if (foundExisting) {
+      setFoundExisting(false);
+      setName("");
+      setDate(config.dueDate);
+      setTime("12:00");
+    }
   }
 
   async function onSubmit(e: React.FormEvent) {
@@ -82,8 +108,6 @@ export function PredictionForm() {
 
     const cleanName = name.trim();
     if (!cleanName) return setError("Please enter your name.");
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
-      return setError("Please enter a valid email address.");
     if (!date || !time) return setError("Please pick both a date and a time.");
 
     const guessedAt = sastInputToUtcMs(date, time);
@@ -92,7 +116,7 @@ export function PredictionForm() {
 
     setSubmitting(true);
     try {
-      await submit({ name: cleanName, email: email.trim(), guessedAt });
+      await submit({ name: cleanName, email, guessedAt });
       setConfirmed({ name: cleanName, guessedAt });
       void burstConfetti(800); // celebrate every guess, not just the winners
     } catch (err) {
@@ -135,115 +159,151 @@ export function PredictionForm() {
   return (
     <Card>
       <h2 className="mb-1 text-xl font-extrabold text-slate-800">Make your guess</h2>
-      <p className="mb-5 text-sm text-slate-500">
-        When do you think he&apos;ll arrive? Pick a day and time.
-      </p>
 
-      <form onSubmit={onSubmit} className="flex flex-col gap-4">
-        <div>
-          <label htmlFor="name" className={labelClass}>
-            Your name
-          </label>
-          <input
-            id="name"
-            type="text"
-            value={name}
-            maxLength={100}
-            autoComplete="name"
-            onChange={(e) => setName(e.target.value)}
-            className={`mt-1 ${inputClass}`}
-            placeholder="e.g. Aunt Sue"
-          />
-        </div>
+      {step === "email" ? (
+        <>
+          <p className="mb-5 text-sm text-slate-500">
+            First, pop in your email.
+            <br />
+            If you&apos;ve guessed before, we&apos;ll load it for you.
+          </p>
+          <form onSubmit={onContinue} className="flex flex-col gap-4">
+            <div>
+              <label htmlFor="email" className={labelClass}>
+                Email
+              </label>
+              <input
+                id="email"
+                type="email"
+                inputMode="email"
+                value={email}
+                maxLength={254}
+                autoComplete="email"
+                disabled={looking}
+                onChange={(e) => editEmail(e.target.value)}
+                className={`mt-1 ${inputClass}`}
+                placeholder="you@email.com"
+              />
+              <p className="mt-1 text-xs text-slate-500">
+                We&apos;ll only use your email to send you the birth announcement.
+              </p>
+            </div>
 
-        <div>
-          <label htmlFor="email" className={labelClass}>
-            Email
-          </label>
-          <div className="mt-1 flex gap-2">
-            <input
-              id="email"
-              type="email"
-              inputMode="email"
-              value={email}
-              maxLength={254}
-              autoComplete="email"
-              onChange={(e) => {
-                setEmail(e.target.value);
-                setLookupTouched(false);
-              }}
-              className={inputClass}
-              placeholder="you@email.com"
-            />
+            {error && (
+              <p
+                role="alert"
+                className="rounded-2xl bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-600"
+              >
+                {error}
+              </p>
+            )}
+
             <button
-              type="button"
-              onClick={loadMyGuess}
-              className="min-h-12 shrink-0 rounded-2xl bg-baby-100 px-4 text-sm font-bold text-baby-600"
+              type="submit"
+              disabled={looking}
+              className="min-h-14 rounded-full bg-baby-500 px-6 py-4 text-lg font-extrabold text-white shadow-md transition-colors hover:bg-baby-600 disabled:opacity-60"
             >
-              Load my guess
+              {looking ? "Checking…" : "Continue"}
             </button>
+          </form>
+        </>
+      ) : (
+        <>
+          <div ref={detailsRef} tabIndex={-1} className="outline-none">
+            {/* Email on its own line so long addresses never truncate on
+                narrow phones (iPhone SE). */}
+            <div className="mb-4 rounded-2xl bg-baby-50 px-4 py-3">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-sm text-slate-600">Guessing as</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setError(null);
+                    setStep("email");
+                  }}
+                  className="min-h-10 shrink-0 text-sm font-bold text-baby-600 underline underline-offset-2"
+                >
+                  Change
+                </button>
+              </div>
+              <p className="mt-0.5 break-all text-sm font-bold text-slate-800">{email}</p>
+            </div>
+            {foundExisting && (
+              <p
+                className="mb-4 rounded-2xl bg-baby-50 px-4 py-2 text-sm font-semibold text-baby-600"
+                aria-live="polite"
+              >
+                Welcome back! We loaded your guess. Change it below and save again.{" "}
+                <span aria-hidden>💙</span>
+              </p>
+            )}
           </div>
-          <p className="mt-1 text-xs text-slate-500">
-            We&apos;ll only use your email to send you the birth announcement.
-          </p>
-          {lookupTouched && existing === null && (
-            <p className="mt-1 text-xs font-semibold text-slate-500" aria-live="polite">
-              No guess saved for that email yet. Fill in the form below.
-            </p>
-          )}
-          {existing && (
-            <p className="mt-1 text-xs font-semibold text-baby-600" aria-live="polite">
-              Found your guess! Change it below and save again.
-            </p>
-          )}
-        </div>
 
-        <div className="flex gap-3">
-          <div className="flex-1">
-            <label htmlFor="date" className={labelClass}>
-              Date
-            </label>
-            <input
-              id="date"
-              type="date"
-              value={date}
-              min="2026-08-01"
-              max="2026-10-31"
-              onChange={(e) => setDate(e.target.value)}
-              className={`mt-1 ${inputClass}`}
-            />
-          </div>
-          <div className="flex-1">
-            <label htmlFor="time" className={labelClass}>
-              Time
-            </label>
-            <input
-              id="time"
-              type="time"
-              value={time}
-              onChange={(e) => setTime(e.target.value)}
-              className={`mt-1 ${inputClass}`}
-            />
-          </div>
-        </div>
+          <form onSubmit={onSubmit} className="flex flex-col gap-4">
+            <div>
+              <label htmlFor="name" className={labelClass}>
+                Your name
+              </label>
+              <input
+                id="name"
+                type="text"
+                value={name}
+                maxLength={100}
+                autoComplete="name"
+                onChange={(e) => setName(e.target.value)}
+                className={`mt-1 ${inputClass}`}
+                placeholder="e.g. Aunt Sue"
+              />
+            </div>
 
-        {error && (
-          <p
-            role="alert"
-            className="rounded-2xl bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-600"
-          >
-            {error}
-          </p>
-        )}
+            <div className="flex gap-3">
+              <div className="flex-1">
+                <label htmlFor="date" className={labelClass}>
+                  Date
+                </label>
+                <input
+                  id="date"
+                  type="date"
+                  value={date}
+                  min="2026-08-01"
+                  max="2026-10-31"
+                  onChange={(e) => setDate(e.target.value)}
+                  className={`mt-1 ${inputClass}`}
+                />
+              </div>
+              <div className="flex-1">
+                <label htmlFor="time" className={labelClass}>
+                  Time
+                </label>
+                <input
+                  id="time"
+                  type="time"
+                  value={time}
+                  onChange={(e) => setTime(e.target.value)}
+                  className={`mt-1 ${inputClass}`}
+                />
+              </div>
+            </div>
 
-        <button
-          type="submit"
-          disabled={submitting}
-          className="min-h-14 rounded-full bg-baby-500 px-6 py-4 text-lg font-extrabold text-white shadow-md transition-colors hover:bg-baby-600 disabled:opacity-60"
-        >
-          {submitting ? "Saving…" : "Submit my guess 💙"}
-        </button>
-      </form>
+            {error && (
+              <p
+                role="alert"
+                className="rounded-2xl bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-600"
+              >
+                {error}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="min-h-14 rounded-full bg-baby-500 px-6 py-4 text-lg font-extrabold text-white shadow-md transition-colors hover:bg-baby-600 disabled:opacity-60"
+            >
+              {submitting ? "Saving…" : foundExisting ? "Update my guess 💙" : "Submit my guess 💙"}
+            </button>
+          </form>
+        </>
+      )}
     </Card>
   );
 }

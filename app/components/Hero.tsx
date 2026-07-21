@@ -16,7 +16,7 @@ export function Hero({ dueDate, photoSrc, babyName, bornAt }: HeroProps) {
   return (
     <header className="flex flex-col items-center gap-4 text-center">
       <h1 className="text-4xl font-extrabold tracking-tight text-slate-800 sm:text-5xl">
-        Baby Doyle <span aria-hidden>💙</span>
+        <span aria-hidden>💙</span> Baby Doyle <span aria-hidden>💙</span>
       </h1>
 
       {born ? (
