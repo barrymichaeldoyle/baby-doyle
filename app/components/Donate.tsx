@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { config } from "@/src/config";
 
 function DetailRow({ label, value }: { label: string; value: string }) {
@@ -37,6 +37,16 @@ function DetailRow({ label, value }: { label: string; value: string }) {
 export function Donate() {
   const donate = config.donate;
   const ref = useRef<HTMLDialogElement>(null);
+
+  // Auto-open when visited via a share link like `/?donate`. (If donate is
+  // unset the dialog isn't rendered, so this safely no-ops.)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (new URLSearchParams(window.location.search).has("donate")) {
+      ref.current?.showModal();
+    }
+  }, []);
+
   if (!donate) return null;
 
   // Close when the click lands on the backdrop (outside the dialog box).
