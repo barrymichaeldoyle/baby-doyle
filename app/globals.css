@@ -19,6 +19,8 @@
 
 html {
   height: 100%;
+  /* Stop the rubber-band / pull-to-refresh overscroll bounce. */
+  overscroll-behavior: none;
 }
 
 body {
@@ -27,6 +29,11 @@ body {
   color: #1e293b; /* slate-800 */
   background: linear-gradient(180deg, #dbeafe 0%, #eff6ff 45%, #ffffff 100%);
   background-attachment: fixed;
+}
+
+/* Tailwind v4 defaults buttons to cursor:default; restore the pointer. */
+button:not(:disabled) {
+  cursor: pointer;
 }
 
 /* Gentle drift for decorative clouds. */
