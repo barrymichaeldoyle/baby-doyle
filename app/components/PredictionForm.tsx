@@ -20,6 +20,7 @@ const inputClass =
   "min-w-0 max-w-full w-full rounded-2xl border border-baby-200 bg-white px-4 py-3 text-base text-slate-800 shadow-sm outline-none focus:border-baby-400 focus:ring-2 focus:ring-baby-200";
 const labelClass = "block text-sm font-bold text-slate-700";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const NAME_REQUIRED_ERROR = "Please enter your name.";
 
 /** Pull a readable message out of a Convex mutation error. */
 function humanizeError(err: unknown): string {
@@ -97,6 +98,7 @@ export function PredictionForm({ initialToken = "" }: { initialToken?: string })
   // Focus management: land on the new step / the confirmation.
   const detailsRef = useRef<HTMLDivElement>(null);
   const confirmRef = useRef<HTMLParagraphElement>(null);
+  const nameRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (step === "details") detailsRef.current?.focus();
   }, [step]);
@@ -131,7 +133,12 @@ export function PredictionForm({ initialToken = "" }: { initialToken?: string })
     setError(null);
 
     const cleanName = name.trim();
-    if (!cleanName) return setError("Please enter your name.");
+    if (!cleanName) {
+      setError(NAME_REQUIRED_ERROR);
+      nameRef.current?.focus();
+      nameRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
     if (!date || !time) return setError("Please pick both a date and a time.");
 
     const guessedAt = sastInputToUtcMs(date, time);
@@ -278,13 +285,24 @@ export function PredictionForm({ initialToken = "" }: { initialToken?: string })
                 Your name
               </label>
               <input
+                ref={nameRef}
                 id="name"
                 type="text"
                 value={name}
                 maxLength={100}
                 autoComplete="name"
-                onChange={(e) => setName(e.target.value)}
-                className={`mt-1 ${inputClass}`}
+                aria-invalid={error === NAME_REQUIRED_ERROR}
+                aria-describedby={error === NAME_REQUIRED_ERROR ? "prediction-error" : undefined}
+                onChange={(e) => {
+                  const nextName = e.target.value;
+                  setName(nextName);
+                  if (error === NAME_REQUIRED_ERROR && nextName.trim()) setError(null);
+                }}
+                className={`mt-1 ${inputClass} ${
+                  error === NAME_REQUIRED_ERROR
+                    ? "border-rose-400 bg-rose-50/50 focus:border-rose-500 focus:ring-rose-200"
+                    : ""
+                }`}
                 placeholder="e.g. Aunt Sue"
               />
             </div>
@@ -322,6 +340,7 @@ export function PredictionForm({ initialToken = "" }: { initialToken?: string })
 
             {error && (
               <p
+                id="prediction-error"
                 role="alert"
                 className="rounded-2xl bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-600"
               >
