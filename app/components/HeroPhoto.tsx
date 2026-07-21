@@ -28,6 +28,9 @@ export function HeroPhoto({
         <img
           src={src}
           alt={alt}
+          width={160}
+          height={160}
+          decoding="async"
           onLoad={() => setLoaded(true)}
           onError={() => setFailed(true)}
           className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${

@@ -19,6 +19,9 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title,
   description,
+  // A private family app; keep it out of search results. Link previews (OG /
+  // Twitter) still work. Flip to index: true if you want it discoverable.
+  robots: { index: false, follow: false },
   openGraph: {
     title,
     description,

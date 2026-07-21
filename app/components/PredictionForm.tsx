@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { config } from "@/src/config";
@@ -61,6 +61,13 @@ export function PredictionForm() {
     }
   }, [existing]);
 
+  // Move focus to the confirmation when it appears, so keyboard and screen
+  // reader users land on the result instead of a detached page.
+  const confirmRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (confirmed) confirmRef.current?.focus();
+  }, [confirmed]);
+
   function loadMyGuess() {
     const clean = email.trim().toLowerCase();
     if (!clean) return;
@@ -96,11 +103,17 @@ export function PredictionForm() {
   if (confirmed) {
     return (
       <Card>
-        <div className="flex flex-col items-center gap-3 text-center">
+        <div className="flex flex-col items-center gap-3 text-center" aria-live="polite">
           <div className="text-5xl" aria-hidden>
             🎉
           </div>
-          <p className="text-xl font-extrabold text-slate-800">Thanks {confirmed.name}!</p>
+          <p
+            ref={confirmRef}
+            tabIndex={-1}
+            className="text-xl font-extrabold text-slate-800 outline-none"
+          >
+            Thanks {confirmed.name}!
+          </p>
           <p className="text-slate-600">Your guess:</p>
           <p className="rounded-2xl bg-baby-50 px-4 py-2 text-lg font-bold text-baby-600">
             {formatSast(confirmed.guessedAt)}
@@ -133,6 +146,7 @@ export function PredictionForm() {
             id="name"
             type="text"
             value={name}
+            maxLength={100}
             autoComplete="name"
             onChange={(e) => setName(e.target.value)}
             className={`mt-1 ${inputClass}`}
@@ -150,6 +164,7 @@ export function PredictionForm() {
               type="email"
               inputMode="email"
               value={email}
+              maxLength={254}
               autoComplete="email"
               onChange={(e) => {
                 setEmail(e.target.value);
@@ -170,12 +185,12 @@ export function PredictionForm() {
             We&apos;ll only use your email to send you the birth announcement.
           </p>
           {lookupTouched && existing === null && (
-            <p className="mt-1 text-xs font-semibold text-slate-500">
+            <p className="mt-1 text-xs font-semibold text-slate-500" aria-live="polite">
               No guess saved for that email yet. Fill in the form below.
             </p>
           )}
           {existing && (
-            <p className="mt-1 text-xs font-semibold text-baby-600">
+            <p className="mt-1 text-xs font-semibold text-baby-600" aria-live="polite">
               Found your guess! Change it below and save again.
             </p>
           )}
@@ -211,7 +226,10 @@ export function PredictionForm() {
         </div>
 
         {error && (
-          <p className="rounded-2xl bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-600">
+          <p
+            role="alert"
+            className="rounded-2xl bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-600"
+          >
             {error}
           </p>
         )}

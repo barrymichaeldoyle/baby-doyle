@@ -6,6 +6,10 @@ import { LOCK_TIME, MIN_GUESS, MAX_GUESS } from "./constants";
 // validate deliverability.
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// Bound stored strings so a hostile client can't bloat the table.
+const MAX_NAME_LEN = 100;
+const MAX_EMAIL_LEN = 254; // RFC 5321 max email length
+
 /**
  * Create or update a prediction, keyed by email (upsert).
  *
@@ -20,7 +24,7 @@ export const submitPrediction = mutation({
   },
   handler: async (ctx, args) => {
     if (Date.now() > LOCK_TIME) {
-      throw new Error("Predictions are locked — no more changes.");
+      throw new Error("Predictions are locked. No more changes.");
     }
 
     const name = args.name.trim();
@@ -29,15 +33,18 @@ export const submitPrediction = mutation({
     if (name.length === 0) {
       throw new Error("Please enter your name.");
     }
-    if (!EMAIL_RE.test(email)) {
+    if (name.length > MAX_NAME_LEN) {
+      throw new Error("That name is too long.");
+    }
+    if (email.length > MAX_EMAIL_LEN || !EMAIL_RE.test(email)) {
       throw new Error("Please enter a valid email address.");
     }
     if (
-      !Number.isFinite(args.guessedAt) ||
+      !Number.isInteger(args.guessedAt) ||
       args.guessedAt < MIN_GUESS ||
       args.guessedAt > MAX_GUESS
     ) {
-      throw new Error("That date looks out of range — pick a day in Aug–Oct 2026.");
+      throw new Error("That date is out of range. Pick a day between August and October 2026.");
     }
 
     const now = Date.now();
