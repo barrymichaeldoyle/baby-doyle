@@ -18,24 +18,30 @@ export default function Image() {
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
-        background: "linear-gradient(160deg, #dbeafe 0%, #eff6ff 55%, #ffffff 100%)",
+        background: "linear-gradient(150deg, #60a5fa 0%, #93c5fd 45%, #bfdbfe 100%)",
         color: "#1e293b",
         fontFamily: "sans-serif",
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
+        <svg width="84" height="84" viewBox="0 0 32 32">
+          <path
+            d="M16 27s-9-5.6-9-12.2A5.2 5.2 0 0 1 16 11a5.2 5.2 0 0 1 9 3.8C25 21.4 16 27 16 27z"
+            fill="#1d4ed8"
+          />
+        </svg>
         <span style={{ fontSize: 96, fontWeight: 800, letterSpacing: -2 }}>Baby Doyle</span>
         <svg width="84" height="84" viewBox="0 0 32 32">
           <path
             d="M16 27s-9-5.6-9-12.2A5.2 5.2 0 0 1 16 11a5.2 5.2 0 0 1 9 3.8C25 21.4 16 27 16 27z"
-            fill="#3b82f6"
+            fill="#1d4ed8"
           />
         </svg>
       </div>
-      <div style={{ fontSize: 40, fontWeight: 600, color: "#2563eb", marginTop: 12 }}>
+      <div style={{ fontSize: 40, fontWeight: 600, color: "#1d4ed8", marginTop: 12 }}>
         Guess the day &amp; time he arrives
       </div>
-      <div style={{ fontSize: 30, color: "#64748b", marginTop: 24 }}>
+      <div style={{ fontSize: 30, color: "#475569", marginTop: 24 }}>
         Due 9 September 2026 · Name revealed at birth
       </div>
     </div>,
