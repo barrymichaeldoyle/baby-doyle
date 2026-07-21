@@ -1,0 +1,108 @@
+import { mutation, query } from "./_generated/server";
+import { v } from "convex/values";
+import { LOCK_TIME, MIN_GUESS, MAX_GUESS } from "./constants";
+
+// Simple, permissive email shape check. We only need to catch typos, not
+// validate deliverability.
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/**
+ * Create or update a prediction, keyed by email (upsert).
+ *
+ * Enforces the lock server-side and validates inputs. Never trust the client:
+ * the form does its own checks for UX, but this is the real gate.
+ */
+export const submitPrediction = mutation({
+  args: {
+    name: v.string(),
+    email: v.string(),
+    guessedAt: v.number(),
+  },
+  handler: async (ctx, args) => {
+    if (Date.now() > LOCK_TIME) {
+      throw new Error("Predictions are locked — no more changes.");
+    }
+
+    const name = args.name.trim();
+    const email = args.email.trim().toLowerCase();
+
+    if (name.length === 0) {
+      throw new Error("Please enter your name.");
+    }
+    if (!EMAIL_RE.test(email)) {
+      throw new Error("Please enter a valid email address.");
+    }
+    if (
+      !Number.isFinite(args.guessedAt) ||
+      args.guessedAt < MIN_GUESS ||
+      args.guessedAt > MAX_GUESS
+    ) {
+      throw new Error("That date looks out of range — pick a day in Aug–Oct 2026.");
+    }
+
+    const now = Date.now();
+    const existing = await ctx.db
+      .query("predictions")
+      .withIndex("by_email", (q) => q.eq("email", email))
+      .unique();
+
+    if (existing) {
+      await ctx.db.patch(existing._id, {
+        name,
+        guessedAt: args.guessedAt,
+        updatedAt: now,
+      });
+      return existing._id;
+    }
+
+    return await ctx.db.insert("predictions", {
+      name,
+      email,
+      guessedAt: args.guessedAt,
+      createdAt: now,
+      updatedAt: now,
+    });
+  },
+});
+
+/**
+ * All predictions for the public board / leaderboard.
+ *
+ * IMPORTANT: emails are NEVER returned to the client. Only name + guessedAt
+ * (plus a stable id for React keys) leave the server.
+ */
+export const getPredictions = query({
+  args: {},
+  handler: async (ctx) => {
+    const all = await ctx.db.query("predictions").collect();
+    return all.map((p) => ({
+      id: p._id,
+      name: p.name,
+      guessedAt: p.guessedAt,
+    }));
+  },
+});
+
+/**
+ * Fetch the caller's own prediction by email, so returning users can view and
+ * edit their guess while the app is open. Returns null if none exists.
+ */
+export const getMyPrediction = query({
+  args: { email: v.string() },
+  handler: async (ctx, args) => {
+    const email = args.email.trim().toLowerCase();
+    if (email.length === 0) return null;
+
+    const existing = await ctx.db
+      .query("predictions")
+      .withIndex("by_email", (q) => q.eq("email", email))
+      .unique();
+
+    if (!existing) return null;
+    return {
+      name: existing.name,
+      email,
+      guessedAt: existing.guessedAt,
+    };
+  },
+});

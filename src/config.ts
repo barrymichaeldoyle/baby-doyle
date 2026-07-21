@@ -1,0 +1,56 @@
+// ---------------------------------------------------------------------------
+// Baby Doyle — single source of truth for the app "phase".
+//
+// Barry (a developer) edits this file and redeploys to move the app between
+// phases. There is intentionally no admin UI.
+//
+//   phase = birth ? "born" : now > lockTime ? "locked" : "open"
+//
+// NOTE: `lockTime` is duplicated in `convex/constants.ts` (LOCK_TIME) because
+// Convex functions run in their own runtime and must enforce the lock
+// server-side. Keep the two values in sync.
+// ---------------------------------------------------------------------------
+
+export type BirthInfo = {
+  /** Actual birth time, UTC milliseconds. */
+  actualBirthAt: number;
+  /** The big reveal — baby's name (a surprise until birth). */
+  babyName: string;
+  /** Static asset in /public, e.g. "/baby.jpg". */
+  photoSrc: string;
+};
+
+export const config = {
+  /** Due date (YYYY-MM-DD, interpreted in SAST). Drives the countdown. */
+  dueDate: "2026-09-09",
+
+  /** Predictions lock at 2026-08-19 23:59 SAST. Keep in sync with LOCK_TIME. */
+  lockTime: 1755640740000, // 2026-08-19T21:59:00Z
+
+  /** Caitlyn's photo shown pre-birth. Add the asset to /public. */
+  heroPhotoSrc: "/caitlyn.jpg",
+
+  /**
+   * Fill this in once the baby arrives to flip the app into the "born" phase.
+   * Example:
+   *   birth: {
+   *     actualBirthAt: Date.parse("2026-09-11T14:35:00+02:00"),
+   *     babyName: "Theo",
+   *     photoSrc: "/baby.jpg",
+   *   },
+   */
+  birth: null as BirthInfo | null,
+};
+
+export type Phase = "open" | "locked" | "born";
+
+/**
+ * Derive the current phase. The open/locked split is time-based, so for a live
+ * value prefer computing it on the client (see PredictionApp) — this helper is
+ * handy for server-side rendering and tests.
+ */
+export function getPhase(now: number = Date.now()): Phase {
+  if (config.birth) return "born";
+  if (now > config.lockTime) return "locked";
+  return "open";
+}

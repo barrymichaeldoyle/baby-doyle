@@ -1,26 +1,55 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: var(--font-nunito), ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  /* Baby-blue palette */
+  --color-baby-50: #eff6ff;
+  --color-baby-100: #dbeafe;
+  --color-baby-200: #bfdbfe;
+  --color-baby-300: #93c5fd;
+  --color-baby-400: #60a5fa;
+  --color-baby-500: #3b82f6;
+  --color-baby-600: #2563eb;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  height: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  min-height: 100%;
+  /* High-contrast ink on a soft sky */
+  color: #1e293b; /* slate-800 */
+  background: linear-gradient(180deg, #dbeafe 0%, #eff6ff 45%, #ffffff 100%);
+  background-attachment: fixed;
+}
+
+/* Gentle drift for decorative clouds. */
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
 }
