@@ -66,9 +66,6 @@ export default function Image() {
       <div style={{ fontSize: 40, fontWeight: 600, color: "#1d4ed8", marginTop: 12 }}>
         Guess the day &amp; time he arrives
       </div>
-      <div style={{ fontSize: 30, color: "#475569", marginTop: 24 }}>
-        Due 9 September 2026 · Name revealed at birth
-      </div>
 
       <div
         style={{
