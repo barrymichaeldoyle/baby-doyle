@@ -301,7 +301,8 @@ export function PredictionForm({ initialToken = "" }: { initialToken?: string })
                   min={GUESS_MIN_DATE}
                   max={GUESS_MAX_DATE}
                   onChange={(e) => setDate(e.target.value)}
-                  className={`mt-1 ${inputClass}`}
+                  className={`mt-1 block appearance-none ${inputClass}`}
+                  style={{ WebkitAppearance: "none" }}
                 />
               </div>
               <div className="min-w-0">
@@ -313,7 +314,8 @@ export function PredictionForm({ initialToken = "" }: { initialToken?: string })
                   type="time"
                   value={time}
                   onChange={(e) => setTime(e.target.value)}
-                  className={`mt-1 ${inputClass}`}
+                  className={`mt-1 block appearance-none ${inputClass}`}
+                  style={{ WebkitAppearance: "none" }}
                 />
               </div>
             </div>
