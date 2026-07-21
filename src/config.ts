@@ -27,6 +27,8 @@ export type DonateInfo = {
   accountType: string;
   accountNumber: string;
   branchCode: string;
+  /** Optional, only needed for international transfers. */
+  swift?: string;
 };
 
 // Sanity window for a guessed date (SAST, YYYY-MM-DD). Bounds the date picker
@@ -63,6 +65,7 @@ export const config = {
     accountType: "Current Account",
     accountNumber: "17801185519",
     branchCode: "679000",
+    swift: "DISCZAJJXXX",
   } as DonateInfo | null,
 };
 

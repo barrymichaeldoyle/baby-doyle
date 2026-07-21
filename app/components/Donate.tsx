@@ -56,7 +56,7 @@ export function Donate() {
         onClick={() => ref.current?.showModal()}
         className="min-h-10 rounded-full bg-white/70 px-4 py-2 text-sm font-bold text-baby-600 shadow-sm ring-1 ring-baby-200 transition-colors hover:bg-white"
       >
-        Donate <span aria-hidden>💙</span>
+        <span aria-hidden>🎁</span> Spoil the baby
       </button>
 
       {/* Native <dialog> handles Esc + focus trap; onClick only adds
@@ -65,15 +65,17 @@ export function Donate() {
       <dialog
         ref={ref}
         onClick={onDialogClick}
-        className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-3xl p-0 text-left shadow-xl backdrop:bg-slate-900/40"
+        className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-3xl p-0 text-left opacity-0 shadow-xl transition-all duration-200 transition-discrete scale-95 backdrop:bg-slate-900/0 backdrop:transition-all backdrop:duration-200 open:scale-100 open:opacity-100 open:backdrop:bg-slate-900/40 starting:open:scale-95 starting:open:opacity-0"
         aria-labelledby="donate-title"
       >
         <div className="p-6">
           <h2 id="donate-title" className="text-xl font-extrabold text-slate-800">
-            Chip in for the baby <span aria-hidden>🎁</span>
+            Spoil the baby <span aria-hidden>🎁</span>
           </h2>
           <p className="mt-1 mb-4 text-sm text-slate-500">
-            If you&apos;d like to send a little something, here are our details for an EFT.
+            If you&apos;d like to send a little something,
+            <br />
+            here are our details for an EFT.
           </p>
 
           <dl className="rounded-2xl bg-baby-50 px-4 py-1">
@@ -82,6 +84,9 @@ export function Donate() {
             <DetailRow label="Account number" value={donate.accountNumber} />
             <DetailRow label="Branch code" value={donate.branchCode} />
             <DetailRow label="Account type" value={donate.accountType} />
+            {donate.swift && (
+              <DetailRow label="SWIFT / BIC (international only)" value={donate.swift} />
+            )}
           </dl>
 
           <p className="mt-3 text-xs text-slate-500">
