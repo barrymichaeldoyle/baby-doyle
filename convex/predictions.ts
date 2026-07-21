@@ -74,6 +74,9 @@ export const submitPrediction = mutation({
 export const getPredictions = query({
   args: {},
   handler: async (ctx) => {
+    // Intentionally unbounded: the board/leaderboard show every guess, and the
+    // table is inherently tiny (friends & family). If this ever grew large,
+    // switch to pagination.
     const all = await ctx.db.query("predictions").collect();
     return all.map((p) => ({
       id: p._id,

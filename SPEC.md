@@ -37,7 +37,7 @@ UI needed — Barry (a developer) updates config and redeploys:
 
 export const config = {
 dueDate: "2026-09-09",
-lockTime: 1755640740000, // 2026-08-19T21:59:00Z
+lockTime: 1787176740000, // 2026-08-19T21:59:00Z
 birth: null as null | {
 actualBirthAt: number; // UTC ms
 babyName: string;

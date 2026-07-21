@@ -39,3 +39,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Convex-installed AI skill files (regenerable: `npx convex ai-files install`)
+# and local Claude Code settings. convex/_generated/ IS committed (Convex needs
+# it to typecheck) — see docs/HANDOVER.md.
+/.agents/
+/.claude/
+/skills-lock.json

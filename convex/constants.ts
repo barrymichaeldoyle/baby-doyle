@@ -5,7 +5,7 @@
 // client). If you change `lockTime` in src/config.ts, change LOCK_TIME too.
 
 /** Predictions lock at 2026-08-19 23:59 SAST. Mirror of config.lockTime. */
-export const LOCK_TIME = 1755640740000; // 2026-08-19T21:59:00Z
+export const LOCK_TIME = 1787176740000; // 2026-08-19T21:59:00Z
 
 // Loose sanity bounds for a guessed birth time — just enough to reject
 // obviously-bogus values. The baby is due 2026-09-09.

@@ -25,7 +25,7 @@ export const config = {
   dueDate: "2026-09-09",
 
   /** Predictions lock at 2026-08-19 23:59 SAST. Keep in sync with LOCK_TIME. */
-  lockTime: 1755640740000, // 2026-08-19T21:59:00Z
+  lockTime: 1787176740000, // 2026-08-19T21:59:00Z
 
   /** Caitlyn's photo shown pre-birth. Add the asset to /public. */
   heroPhotoSrc: "/caitlyn.jpg",

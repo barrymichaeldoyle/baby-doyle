@@ -8,10 +8,10 @@ Last updated: 2026-07-21.
 
 ## TL;DR
 
-The whole app is built (all six milestones' worth of UI + Convex functions). It
-does **not** run yet because Convex needs a one-time interactive login that only
-Barry can do. After that one step it comes to life. There are also two photos to
-drop in.
+The whole app is built (all six milestones' worth of UI + Convex functions) and
+**runs locally against the Convex dev deployment** — verified end-to-end (submit,
+upsert-by-email, email-safe queries, validation, lock). Remaining before launch:
+add two photos, and provision + deploy to **production** (Milestone 6).
 
 ## What's done
 
@@ -22,33 +22,25 @@ drop in.
 - **Convex backend** — `convex/schema.ts` (predictions table, `by_email`
   index) and `convex/predictions.ts` (`submitPrediction` upsert with
   server-side lock + validation, `getPredictions` that never leaks emails,
-  `getMyPrediction`).
+  `getMyPrediction`). Dev deployment provisioned; `convex/_generated/` is
+  committed.
 - **UI** — hero + countdown, prediction form (with load-my-guess by email and
   the "Thanks Aunt Sue!" confirmation), realtime timeline board, locked banner,
   born-phase name reveal + leaderboard + confetti.
-- **Tooling** — `pnpm lint` (oxlint) and `pnpm format:check` (oxfmt) both pass.
+- **Verified** — `pnpm dev` renders the open-phase form; `npx convex run` tests
+  confirmed submit/upsert/validation/email-privacy all work.
+- **Tooling** — `pnpm lint` (oxlint), `pnpm format:check` (oxfmt), and
+  `tsc --noEmit` all pass clean.
 
-## What's NOT done (blocking, needs Barry)
+## ⚠️ Bug found & fixed: lockTime was a year early
 
-### 1. Provision Convex (one-time login) — REQUIRED
+The spec's `lockTime: 1755640740000` is actually **2025**-08-19, not 2026 as its
+comment claims — so the app locked immediately. Corrected to `1787176740000`
+(2026-08-19T21:59:00Z) in `src/config.ts`, `convex/constants.ts`, and `SPEC.md`.
 
-```bash
-npx convex dev
-```
+## What's NOT done (needs Barry)
 
-This opens a browser to log in, creates the dev deployment, generates
-`convex/_generated/` (the typed `api` the components import), and writes
-`NEXT_PUBLIC_CONVEX_URL` + `CONVEX_DEPLOYMENT` into `.env.local`.
-
-> Until this runs, `tsc` and `next build` fail with
-> `Cannot find module '@/convex/_generated/api'`. That's expected — those 12
-> type errors are **only** the missing generated folder and clear up once
-> codegen runs. Commit `convex/_generated/` afterward (Convex recommends it).
-
-Keep `npx convex dev` running in a second terminal while developing — it syncs
-schema/function changes and keeps codegen fresh.
-
-### 2. Add the two photos to `/public`
+### 1. Add the two photos to `/public`
 
 - `public/caitlyn.jpg` — shown pre-birth in the hero.
 - `public/baby.jpg` — shown in the `born` phase (path is set in
