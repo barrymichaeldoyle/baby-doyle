@@ -32,8 +32,11 @@ export function Hero({ dueDate, photoSrc, babyName, bornAt }: HeroProps) {
         <>
           <HeroPhoto src={photoSrc} alt="Caitlyn" fallbackEmoji="🤰" />
           <p className="max-w-sm text-base text-slate-600">
-            A little boy is on his way. Take a guess at when he&apos;ll show up. His name is staying
-            secret until the big day. <span aria-hidden>🤫</span>
+            A little boy is on his way.
+            <br />
+            Take a guess at when he&apos;ll show up.
+            <br />
+            His name is staying secret until the big day <span aria-hidden>🤫</span>
           </p>
           <Countdown dueDate={dueDate} />
         </>

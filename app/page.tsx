@@ -27,7 +27,7 @@ export default function Home() {
       )}
 
       <footer className="pb-4 text-center text-xs text-slate-400">
-        Can&apos;t wait to meet you, little one. 💙
+        Can&apos;t wait to meet you, little Doylie 💙
       </footer>
     </main>
   );
