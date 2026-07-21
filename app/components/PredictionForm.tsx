@@ -17,7 +17,7 @@ function Card({ children }: { children: React.ReactNode }) {
 }
 
 const inputClass =
-  "w-full rounded-2xl border border-baby-200 bg-white px-4 py-3 text-base text-slate-800 shadow-sm outline-none focus:border-baby-400 focus:ring-2 focus:ring-baby-200";
+  "min-w-0 max-w-full w-full rounded-2xl border border-baby-200 bg-white px-4 py-3 text-base text-slate-800 shadow-sm outline-none focus:border-baby-400 focus:ring-2 focus:ring-baby-200";
 const labelClass = "block text-sm font-bold text-slate-700";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -289,8 +289,8 @@ export function PredictionForm({ initialToken = "" }: { initialToken?: string })
               />
             </div>
 
-            <div className="flex gap-3">
-              <div className="flex-1">
+            <div className="grid grid-cols-2 gap-3">
+              <div className="min-w-0">
                 <label htmlFor="date" className={labelClass}>
                   Date
                 </label>
@@ -304,7 +304,7 @@ export function PredictionForm({ initialToken = "" }: { initialToken?: string })
                   className={`mt-1 ${inputClass}`}
                 />
               </div>
-              <div className="flex-1">
+              <div className="min-w-0">
                 <label htmlFor="time" className={labelClass}>
                   Time
                 </label>
@@ -332,7 +332,7 @@ export function PredictionForm({ initialToken = "" }: { initialToken?: string })
               disabled={submitting}
               className="min-h-14 rounded-full bg-baby-600 px-6 py-4 text-lg font-extrabold text-white shadow-md transition-colors hover:bg-baby-700 disabled:opacity-60"
             >
-              {submitting ? "Saving…" : foundExisting ? "Update my guess" : "Submit my guess 💙"}
+              {submitting ? "Saving…" : foundExisting ? "Update my guess" : "Submit my guess"}
             </button>
           </form>
         </>
