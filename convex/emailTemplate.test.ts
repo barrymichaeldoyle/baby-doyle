@@ -61,11 +61,15 @@ describe("guess email template", () => {
     expect(first.html).not.toContain("Previously");
   });
 
-  it("includes Caitlyn's photo with descriptive fallback text", () => {
+  it("includes Caitlyn's photo with a single-line, centered fallback", () => {
     const { html } = welcome("Barry");
 
     expect(html).toContain(`src="${photoUrl}"`);
-    expect(html).toContain('alt="Caitlyn during her pregnancy"');
+    expect(html).toContain('alt="Caitlyn"');
+    // Centering the broken-image alt relies on text-align + a line-height that
+    // matches the circle's inner height (144 - 8px border), so keep them.
+    expect(html).toContain("text-align:center");
+    expect(html).toContain("line-height:136px");
     expect(html).toContain("border:4px solid #93c5fd");
   });
 
