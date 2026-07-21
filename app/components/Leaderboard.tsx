@@ -3,21 +3,16 @@
 import { useMemo } from "react";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
+import { type Guess, rankPredictions } from "../lib/leaderboard";
 import { formatDiff, formatSast } from "../lib/time";
-
-type Guess = { id: string; name: string; guessedAt: number };
-type Ranked = Guess & { diff: number; rank: number };
 
 export function Leaderboard({ actualBirthAt }: { actualBirthAt: number }) {
   const predictions = useQuery(api.predictions.getPredictions) as Guess[] | undefined;
 
-  const ranked = useMemo<Ranked[]>(() => {
-    if (!predictions) return [];
-    return [...predictions]
-      .map((g) => ({ ...g, diff: Math.abs(g.guessedAt - actualBirthAt) }))
-      .sort((a, b) => a.diff - b.diff)
-      .map((g, i) => ({ ...g, rank: i + 1 }));
-  }, [predictions, actualBirthAt]);
+  const ranked = useMemo(
+    () => (predictions ? rankPredictions(predictions, actualBirthAt) : []),
+    [predictions, actualBirthAt],
+  );
 
   return (
     <section className="rounded-3xl bg-white/90 p-6 shadow-sm ring-1 ring-baby-100">
@@ -31,7 +26,7 @@ export function Leaderboard({ actualBirthAt }: { actualBirthAt: number }) {
       ) : (
         <ol className="flex flex-col gap-2">
           {ranked.map((g) => {
-            const winner = g.rank === 1;
+            const winner = g.isWinner;
             return (
               <li
                 key={g.id}
