@@ -15,6 +15,7 @@ export const sendGuessEmail = internalAction({
     kind: v.union(v.literal("welcome"), v.literal("update")),
     name: v.string(),
     email: v.string(),
+    token: v.string(),
     guessedAt: v.number(),
     previousGuessedAt: v.optional(v.number()),
   },
@@ -33,7 +34,7 @@ export const sendGuessEmail = internalAction({
       guess: formatSast(args.guessedAt),
       previousGuess:
         args.previousGuessedAt !== undefined ? formatSast(args.previousGuessedAt) : undefined,
-      updateUrl: predictionUrl(siteUrl, args.email),
+      updateUrl: predictionUrl(siteUrl, args.token),
     });
 
     const res = await fetch("https://api.resend.com/emails", {

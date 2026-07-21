@@ -131,3 +131,34 @@ describe("getMyPrediction", () => {
     expect(mine).toBeNull();
   });
 });
+
+describe("getByToken", () => {
+  test("resolves a guess (with email) from its capability token", async () => {
+    const t = setup();
+    await t.mutation(api.predictions.submitPrediction, {
+      name: "Aunt Sue",
+      email: "sue@example.com",
+      guessedAt: GUESS,
+    });
+
+    // The token is minted server-side; read it back to simulate the email link.
+    const token = await t.run(async (ctx) => {
+      const row = await ctx.db.query("predictions").first();
+      return row?.token;
+    });
+    expect(typeof token).toBe("string");
+
+    const found = await t.query(api.predictions.getByToken, { token: token! });
+    expect(found).toMatchObject({
+      name: "Aunt Sue",
+      email: "sue@example.com",
+      guessedAt: GUESS,
+    });
+  });
+
+  test("returns null for an unknown or blank token", async () => {
+    const t = setup();
+    expect(await t.query(api.predictions.getByToken, { token: "nope" })).toBeNull();
+    expect(await t.query(api.predictions.getByToken, { token: "  " })).toBeNull();
+  });
+});

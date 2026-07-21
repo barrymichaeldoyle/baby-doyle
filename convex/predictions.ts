@@ -55,9 +55,12 @@ export const submitPrediction = mutation({
       .unique();
 
     if (existing) {
+      // Backfill a token for any legacy row that predates the field.
+      const token = existing.token ?? crypto.randomUUID();
       await ctx.db.patch(existing._id, {
         name,
         guessedAt: args.guessedAt,
+        token,
         updatedAt: now,
       });
 
@@ -68,6 +71,7 @@ export const submitPrediction = mutation({
           kind: "update",
           name,
           email,
+          token,
           guessedAt: args.guessedAt,
           previousGuessedAt: existing.guessedAt,
         });
@@ -75,10 +79,12 @@ export const submitPrediction = mutation({
       return existing._id;
     }
 
+    const token = crypto.randomUUID();
     const id = await ctx.db.insert("predictions", {
       name,
       email,
       guessedAt: args.guessedAt,
+      token,
       createdAt: now,
       updatedAt: now,
     });
@@ -89,6 +95,7 @@ export const submitPrediction = mutation({
       kind: "welcome",
       name,
       email,
+      token,
       guessedAt: args.guessedAt,
     });
 
@@ -114,6 +121,32 @@ export const getPredictions = query({
       name: p.name,
       guessedAt: p.guessedAt,
     }));
+  },
+});
+
+/**
+ * Resolve an "edit your guess" email link. The token is an unguessable
+ * capability we minted for exactly one guest and mailed only to their address,
+ * so returning that guest's own email here is safe (unlike getPredictions,
+ * which must never leak emails). Returns null for an unknown/blank token.
+ */
+export const getByToken = query({
+  args: { token: v.string() },
+  handler: async (ctx, args) => {
+    const token = args.token.trim();
+    if (token.length === 0) return null;
+
+    const existing = await ctx.db
+      .query("predictions")
+      .withIndex("by_token", (q) => q.eq("token", token))
+      .unique();
+
+    if (!existing) return null;
+    return {
+      name: existing.name,
+      email: existing.email,
+      guessedAt: existing.guessedAt,
+    };
   },
 });
 

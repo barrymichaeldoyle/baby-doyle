@@ -5,9 +5,11 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 
 export type EmailKind = "welcome" | "update";
 
-export function predictionUrl(siteUrl: string, email: string): string {
+// Build the personal "edit your guess" link. We pass an opaque capability
+// token (never the email) so no address ever appears in a URL.
+export function predictionUrl(siteUrl: string, token: string): string {
   const url = new URL(siteUrl);
-  url.searchParams.set("email", email.trim().toLowerCase());
+  url.searchParams.set("t", token);
   return url.toString();
 }
 

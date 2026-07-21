@@ -28,14 +28,14 @@ function humanizeError(err: unknown): string {
   return (match ? match[1] : raw).trim();
 }
 
-export function PredictionForm({ initialEmail = "" }: { initialEmail?: string }) {
+export function PredictionForm({ initialToken = "" }: { initialToken?: string }) {
   const submit = useMutation(api.predictions.submitPrediction);
 
   // Two steps: enter email, then fill in the details. Entering email first lets
   // us quietly preload a returning guest's name and guess.
   const [step, setStep] = useState<"email" | "details">("email");
 
-  const [email, setEmail] = useState(initialEmail);
+  const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   // Default the guess to the due date at noon so the inputs aren't blank.
   const [date, setDate] = useState(config.dueDate);
@@ -53,6 +53,30 @@ export function PredictionForm({ initialEmail = "" }: { initialEmail?: string })
     api.predictions.getMyPrediction,
     lookupEmail ? { email: lookupEmail } : "skip",
   );
+
+  // A `?t=<token>` link from the confirmation email resolves to a guest's guess,
+  // so we can drop them straight into their prefilled details (no email in URL).
+  const [resolvingToken, setResolvingToken] = useState(Boolean(initialToken));
+  const tokenResult = useQuery(
+    api.predictions.getByToken,
+    initialToken ? { token: initialToken } : "skip",
+  );
+  const tokenApplied = useRef(false);
+  useEffect(() => {
+    if (!initialToken || tokenApplied.current || tokenResult === undefined) return;
+    tokenApplied.current = true;
+    if (tokenResult) {
+      setEmail(tokenResult.email);
+      setName(tokenResult.name);
+      const inputs = utcMsToInputs(tokenResult.guessedAt);
+      setDate(inputs.date);
+      setTime(inputs.time);
+      setFoundExisting(true);
+      setStep("details");
+    }
+    // An unknown/expired token just leaves the guest on the normal email step.
+    setResolvingToken(false);
+  }, [initialToken, tokenResult]);
 
   // Once the lookup resolves, advance to the details step (prefilled if known).
   useEffect(() => {
@@ -152,6 +176,14 @@ export function PredictionForm({ initialEmail = "" }: { initialEmail?: string })
             Edit my guess
           </button>
         </div>
+      </Card>
+    );
+  }
+
+  if (resolvingToken) {
+    return (
+      <Card>
+        <p className="py-8 text-center text-slate-500">Loading your guess…</p>
       </Card>
     );
   }

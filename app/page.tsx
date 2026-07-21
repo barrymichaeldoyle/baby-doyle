@@ -7,11 +7,12 @@ import { Donate } from "./components/Donate";
 export default async function Home({
   searchParams,
 }: {
-  searchParams: Promise<{ email?: string | string[] }>;
+  searchParams: Promise<{ t?: string | string[] }>;
 }) {
   const birth = config.birth;
-  const requestedEmail = (await searchParams).email;
-  const initialEmail = typeof requestedEmail === "string" ? requestedEmail.slice(0, 254) : "";
+  // `?t=<token>` is the personal edit link from the confirmation email.
+  const requestedToken = (await searchParams).t;
+  const initialToken = typeof requestedToken === "string" ? requestedToken.slice(0, 100) : "";
 
   // Server-side snapshot for the open/locked split. The client re-checks live
   // (see PredictionApp), so a slightly stale value here only affects the very
@@ -33,7 +34,7 @@ export default async function Home({
         <PredictionApp
           lockTime={config.lockTime}
           initiallyLocked={initiallyLocked}
-          initialEmail={initialEmail}
+          initialToken={initialToken}
         />
       )}
 

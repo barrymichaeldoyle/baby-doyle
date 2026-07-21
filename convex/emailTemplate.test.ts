@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { formatSast, guessEmail, predictionUrl } from "./emailTemplate";
 
-const updateUrl = "https://baby.example.com/?email=barry%40example.com";
+const updateUrl = "https://baby.example.com/?t=sample-token-1234";
 
 function welcome(name: string, guess = "Wed 9 Sep, 12:30") {
   return guessEmail({ kind: "welcome", name, guess, updateUrl });
@@ -27,10 +27,10 @@ describe("guess email template", () => {
     expect(html).toContain("&lt;strong&gt;tomorrow&lt;/strong&gt;");
   });
 
-  it("builds an update link with a normalized, encoded email", () => {
-    expect(predictionUrl("https://baby.example.com", " Barry+Guest@Example.com ")).toBe(
-      "https://baby.example.com/?email=barry%2Bguest%40example.com",
-    );
+  it("builds an edit link from a capability token (no email in the URL)", () => {
+    const url = predictionUrl("https://baby.example.com", "abc-123-token");
+    expect(url).toBe("https://baby.example.com/?t=abc-123-token");
+    expect(url).not.toContain("@");
   });
 
   it("includes the update link in both versions", () => {
