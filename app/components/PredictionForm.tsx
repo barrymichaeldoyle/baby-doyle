@@ -185,7 +185,8 @@ export function PredictionForm() {
                 placeholder="you@email.com"
               />
               <p className="mt-1 text-xs text-slate-500">
-                We&apos;ll only use your email to send you the birth announcement.
+                We&apos;ll only email you as a quick confirmation and to send you the birth
+                announcement.
               </p>
             </div>
 

@@ -24,6 +24,9 @@ live: add two photos, and provision + deploy to **production** (Milestone 6).
   server-side lock + validation, `getPredictions` that never leaks emails,
   `getMyPrediction`). Dev deployment provisioned; `convex/_generated/` is
   committed.
+- **Welcome email** (`convex/emails.ts`): new guests get a one-time confirmation
+  via Resend. Gated on `RESEND_API_KEY`, so it's a safe no-op until you set it
+  up. See `RUNBOOK.md` §H.
 - **UI**: hero + countdown, prediction form (with load-my-guess by email and
   the "Thanks Aunt Sue!" confirmation), realtime timeline board, locked banner,
   born-phase name reveal + leaderboard + confetti.

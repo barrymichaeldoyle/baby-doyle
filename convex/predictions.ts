@@ -1,5 +1,6 @@
 import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
+import { internal } from "./_generated/api";
 import { LOCK_TIME, MIN_GUESS, MAX_GUESS } from "./constants";
 
 // Simple, permissive email shape check. We only need to catch typos, not
@@ -62,13 +63,23 @@ export const submitPrediction = mutation({
       return existing._id;
     }
 
-    return await ctx.db.insert("predictions", {
+    const id = await ctx.db.insert("predictions", {
       name,
       email,
       guessedAt: args.guessedAt,
       createdAt: now,
       updatedAt: now,
     });
+
+    // First-time guest: send a one-time confirmation email. Scheduled so it
+    // runs after this transaction commits and can never fail the guess.
+    await ctx.scheduler.runAfter(0, internal.emails.sendWelcome, {
+      name,
+      email,
+      guessedAt: args.guessedAt,
+    });
+
+    return id;
   },
 });
 

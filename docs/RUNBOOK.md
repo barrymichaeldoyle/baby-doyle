@@ -43,9 +43,9 @@ moment, so there's no reason to wait for it.
 4. **Set Vercel environment variables** (Project → Settings → Environment
    Variables), for Production:
    - `NEXT_PUBLIC_CONVEX_URL` = the prod Convex URL from step 2
-   - `NEXT_PUBLIC_SITE_URL` = your Vercel URL, e.g. `https://baby-doyle.vercel.app`
-     (used for the social share image; optional but nice)
-   - Convex's Vercel integration can also set the URL for you. Either way works.
+   - `NEXT_PUBLIC_SITE_URL` = the public URL, e.g. `https://baby.barrymichaeldoyle.com`
+     (or the `*.vercel.app` URL for now). Used for the social share image.
+   - Convex's Vercel integration can also set the Convex URL for you.
 
 5. **Deploy.** Open the URL on a phone and sanity-check: hero, countdown, submit
    a test guess, see it on the board. Then clear test data (see §G) once you're
@@ -54,6 +54,25 @@ moment, so there's no reason to wait for it.
 > **Tip:** Convex has an official Vercel integration that wires
 > `CONVEX_DEPLOY_KEY` so `npx convex deploy` runs as part of the Vercel build.
 > Optional, but it keeps prod functions in sync automatically on every push.
+
+### Point baby.barrymichaeldoyle.com at Vercel
+
+The domain lives on Squarespace; we just add a subdomain that points at Vercel.
+
+1. In **Vercel** → Project → **Settings → Domains**, add
+   `baby.barrymichaeldoyle.com`. Vercel shows the DNS record it wants (a CNAME
+   to `cname.vercel-dns.com`).
+2. In **Squarespace** → the domain's **DNS settings** → add a record:
+   - Type: `CNAME`
+   - Host / Name: `baby`
+   - Data / Value: `cname.vercel-dns.com` (use whatever Vercel showed)
+3. Wait for it to verify (usually minutes, up to a few hours). Vercel issues the
+   HTTPS certificate automatically.
+4. Set `NEXT_PUBLIC_SITE_URL=https://baby.barrymichaeldoyle.com` in Vercel and
+   redeploy so the social preview image uses the real domain.
+
+> This subdomain is independent of your main Squarespace site; it won't affect
+> `barrymichaeldoyle.com` itself.
 
 ---
 
@@ -111,7 +130,8 @@ redeploy:
 
 ## F. Emailing the birth announcement
 
-The app never sends email. To email everyone:
+The app sends each new guest an automatic confirmation (see §H), but the birth
+announcement is a bulk email you send yourself:
 
 1. Open the **Convex dashboard** → your prod deployment → **Data** →
    `predictions` table.
@@ -127,3 +147,35 @@ Dev and prod have separate databases. To wipe test rows from a deployment, use
 the Convex dashboard (Data → predictions → select all → delete), or run a small
 `internalMutation` that deletes every row. There is intentionally no delete
 function in the app itself.
+
+---
+
+## H. Welcome email (optional but nice)
+
+When a **new** email address makes a guess, the app sends a one-time
+confirmation from `barry@barrymichaeldoyle.com` (returning guests who edit don't
+get re-emailed). It's sent via [Resend](https://resend.com) from a Convex action
+(`convex/emails.ts`) scheduled after the guess saves, so a mail problem can never
+fail someone's guess. Until you set it up, it's a safe no-op.
+
+Setup:
+
+1. **Create a Resend account** and **add the domain** `barrymichaeldoyle.com`.
+   Resend shows a set of DNS records (DKIM `TXT`, an SPF/MX record, optionally
+   DMARC).
+2. **Add those records in Squarespace** (the domain's DNS settings), then click
+   verify in Resend. This lets you send as any `@barrymichaeldoyle.com` address.
+3. **Create a Resend API key** and set it on the **Convex** deployment (not
+   Vercel, since the action runs in Convex):
+   ```bash
+   npx convex env set RESEND_API_KEY re_xxx
+   # optional, defaults to "Baby Doyle <barry@barrymichaeldoyle.com>":
+   npx convex env set WELCOME_EMAIL_FROM "Baby Doyle <barry@barrymichaeldoyle.com>"
+   ```
+   Set these on the **prod** deployment for the live site (`npx convex env set
+--prod ...`), and/or dev to test.
+4. **Test:** submit a guess with a fresh email and confirm the mail arrives.
+   Watch `npx convex logs` if it doesn't. The free Resend tier is plenty for a
+   family app.
+
+To change the email copy, edit `convex/emails.ts`.
