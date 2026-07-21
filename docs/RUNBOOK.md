@@ -137,7 +137,9 @@ announcement is a bulk email you send yourself:
    `predictions` table.
 2. Read/export the `email` column (emails are stored but never exposed through
    the app to anyone).
-3. Send your announcement from your own email/tool.
+3. Send your announcement. Since the domain is already verified in Resend for the
+   welcome email (§H), the easiest path is Resend's **Broadcasts** (dashboard) or
+   its batch API, sending as `barry@barrymichaeldoyle.com`. Any tool works though.
 
 ---
 
