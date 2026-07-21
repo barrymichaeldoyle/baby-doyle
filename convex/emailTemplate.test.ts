@@ -1,0 +1,61 @@
+import { describe, expect, it } from "vitest";
+import { formatSast, guessEmail, predictionUrl } from "./emailTemplate";
+
+const updateUrl = "https://baby.example.com/?email=barry%40example.com";
+
+function welcome(name: string, guess = "Wed 9 Sep, 12:30") {
+  return guessEmail({ kind: "welcome", name, guess, updateUrl });
+}
+
+describe("guess email template", () => {
+  it("formats guesses in SAST", () => {
+    expect(formatSast(Date.UTC(2026, 8, 9, 10, 30))).toBe("Wed 9 Sep, 12:30");
+  });
+
+  it("uses the guest's first name in both versions", () => {
+    const { html, text } = welcome("  Barry Doyle  ");
+    expect(html).toContain("Thanks, Barry!");
+    expect(text).toContain("Thanks, Barry!");
+  });
+
+  it("escapes guest-controlled HTML", () => {
+    const { html } = welcome("<script>alert(1)</script>", "<strong>tomorrow</strong>");
+
+    expect(html).not.toContain("<script>");
+    expect(html).not.toContain("<strong>tomorrow</strong>");
+    expect(html).toContain("&lt;script&gt;");
+    expect(html).toContain("&lt;strong&gt;tomorrow&lt;/strong&gt;");
+  });
+
+  it("builds an update link with a normalized, encoded email", () => {
+    expect(predictionUrl("https://baby.example.com", " Barry+Guest@Example.com ")).toBe(
+      "https://baby.example.com/?email=barry%2Bguest%40example.com",
+    );
+  });
+
+  it("includes the update link in both versions", () => {
+    const { html, text } = welcome("Barry");
+    expect(html).toContain("Review or update your guess");
+    expect(text).toContain(updateUrl);
+  });
+
+  it("distinguishes welcome from update copy", () => {
+    const first = welcome("Barry");
+    const changed = guessEmail({
+      kind: "update",
+      name: "Barry",
+      guess: "Wed 9 Sep, 12:30",
+      previousGuess: "Sat 5 Sep, 12:00",
+      updateUrl,
+    });
+
+    expect(first.subject).toContain("is in");
+    expect(first.html).toContain("Your guess is in");
+
+    expect(changed.subject).toContain("updated");
+    expect(changed.html).toContain("has been updated");
+    // The prior guess is shown only on updates.
+    expect(changed.html).toContain("Sat 5 Sep, 12:00");
+    expect(first.html).not.toContain("Previously");
+  });
+});

@@ -26,9 +26,11 @@ function LockedBanner() {
 export function PredictionApp({
   lockTime,
   initiallyLocked,
+  initialEmail,
 }: {
   lockTime: number;
   initiallyLocked: boolean;
+  initialEmail: string;
 }) {
   const [locked, setLocked] = useState(initiallyLocked);
 
@@ -44,7 +46,7 @@ export function PredictionApp({
 
   return (
     <div className="flex flex-col gap-6">
-      {locked ? <LockedBanner /> : <PredictionForm />}
+      {locked ? <LockedBanner /> : <PredictionForm initialEmail={initialEmail} />}
       <PredictionsBoard />
     </div>
   );

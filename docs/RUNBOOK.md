@@ -173,10 +173,15 @@ Setup:
    npx convex env set RESEND_API_KEY re_xxx
    # optional, defaults to "Baby Doyle <barry@barrymichaeldoyle.com>":
    npx convex env set WELCOME_EMAIL_FROM "Baby Doyle <barry@barrymichaeldoyle.com>"
+   # optional, defaults to the production site:
+   npx convex env set WELCOME_EMAIL_SITE_URL "https://baby.barrymichaeldoyle.com"
    ```
    Set these on the **prod** deployment for the live site (`npx convex env set
 --prod ...`), and/or dev to test.
-4. **Test:** submit a guess with a fresh email and confirm the mail arrives.
+4. **Preview locally:** run `pnpm dev` and open
+   `http://localhost:3000/email-preview`. The page uses the same template as
+   Resend and returns a 404 outside development.
+5. **Test delivery:** submit a guess with a fresh email and confirm the mail arrives.
    Watch `npx convex logs` if it doesn't. The free Resend tier is plenty for a
    family app.
 

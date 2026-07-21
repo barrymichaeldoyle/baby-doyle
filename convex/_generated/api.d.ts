@@ -9,6 +9,7 @@
  */
 
 import type * as constants from "../constants.js";
+import type * as emailTemplate from "../emailTemplate.js";
 import type * as emails from "../emails.js";
 import type * as predictions from "../predictions.js";
 import type * as seed from "../seed.js";
@@ -21,6 +22,7 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   constants: typeof constants;
+  emailTemplate: typeof emailTemplate;
   emails: typeof emails;
   predictions: typeof predictions;
   seed: typeof seed;

@@ -28,14 +28,14 @@ function humanizeError(err: unknown): string {
   return (match ? match[1] : raw).trim();
 }
 
-export function PredictionForm() {
+export function PredictionForm({ initialEmail = "" }: { initialEmail?: string }) {
   const submit = useMutation(api.predictions.submitPrediction);
 
   // Two steps: enter email, then fill in the details. Entering email first lets
   // us quietly preload a returning guest's name and guess.
   const [step, setStep] = useState<"email" | "details">("email");
 
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(initialEmail);
   const [name, setName] = useState("");
   // Default the guess to the due date at noon so the inputs aren't blank.
   const [date, setDate] = useState(config.dueDate);

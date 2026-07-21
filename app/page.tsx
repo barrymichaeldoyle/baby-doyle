@@ -4,8 +4,14 @@ import { PredictionApp } from "./components/PredictionApp";
 import { BornView } from "./components/BornView";
 import { Donate } from "./components/Donate";
 
-export default function Home() {
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<{ email?: string | string[] }>;
+}) {
   const birth = config.birth;
+  const requestedEmail = (await searchParams).email;
+  const initialEmail = typeof requestedEmail === "string" ? requestedEmail.slice(0, 254) : "";
 
   // Server-side snapshot for the open/locked split. The client re-checks live
   // (see PredictionApp), so a slightly stale value here only affects the very
@@ -24,7 +30,11 @@ export default function Home() {
       {birth ? (
         <BornView birth={birth} />
       ) : (
-        <PredictionApp lockTime={config.lockTime} initiallyLocked={initiallyLocked} />
+        <PredictionApp
+          lockTime={config.lockTime}
+          initiallyLocked={initiallyLocked}
+          initialEmail={initialEmail}
+        />
       )}
 
       <footer className="flex flex-col items-center gap-3 pb-4 text-center">

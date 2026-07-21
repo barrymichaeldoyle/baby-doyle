@@ -60,6 +60,18 @@ export const submitPrediction = mutation({
         guessedAt: args.guessedAt,
         updatedAt: now,
       });
+
+      // Only email on a real change of guess, so re-saving the same date (or
+      // just fixing a name) stays quiet. Scheduled so it can't fail the save.
+      if (existing.guessedAt !== args.guessedAt) {
+        await ctx.scheduler.runAfter(0, internal.emails.sendGuessEmail, {
+          kind: "update",
+          name,
+          email,
+          guessedAt: args.guessedAt,
+          previousGuessedAt: existing.guessedAt,
+        });
+      }
       return existing._id;
     }
 
@@ -73,7 +85,8 @@ export const submitPrediction = mutation({
 
     // First-time guest: send a one-time confirmation email. Scheduled so it
     // runs after this transaction commits and can never fail the guess.
-    await ctx.scheduler.runAfter(0, internal.emails.sendWelcome, {
+    await ctx.scheduler.runAfter(0, internal.emails.sendGuessEmail, {
+      kind: "welcome",
       name,
       email,
       guessedAt: args.guessedAt,
