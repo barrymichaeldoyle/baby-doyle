@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { config, GUESS_MAX_DATE, GUESS_MIN_DATE } from "@/src/config";
@@ -17,6 +17,26 @@ function timeOf(ms: number): string {
 export function PredictionsBoard() {
   const predictions = useQuery(api.predictions.getPredictions) as Guess[] | undefined;
   const dueKey = sastDayKey(Date.parse(`${config.dueDate}T00:00:00+02:00`));
+
+  // The board can only show guesses the backend sends over Convex's WebSocket.
+  // On a slow or blocked connection that query never resolves, so rather than
+  // spin on "Loading…" forever, give up after a few seconds and offer a retry.
+  // Convex re-subscribes automatically once the socket recovers, and `retry`
+  // just re-arms the wait for a manual nudge.
+  const [timedOut, setTimedOut] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    if (predictions !== undefined) {
+      setTimedOut(false);
+      return;
+    }
+    const id = setTimeout(() => setTimedOut(true), 8000);
+    return () => clearTimeout(id);
+  }, [predictions, attempt]);
+  const retry = () => {
+    setTimedOut(false);
+    setAttempt((a) => a + 1);
+  };
 
   // Group by SAST day and sort chronologically. Only days with guesses show.
   const days = useMemo<Day[]>(() => {
@@ -71,7 +91,22 @@ export function PredictionsBoard() {
       </div>
 
       {predictions === undefined ? (
-        <p className="py-8 text-center text-slate-500">Loading the board…</p>
+        timedOut ? (
+          <div className="flex flex-col items-center gap-3 py-8 text-center">
+            <p className="text-sm font-semibold text-amber-700">
+              We&apos;re having trouble reaching the server. Check your connection and try again.
+            </p>
+            <button
+              type="button"
+              onClick={retry}
+              className="min-h-11 rounded-full bg-baby-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-baby-700"
+            >
+              Retry
+            </button>
+          </div>
+        ) : (
+          <p className="py-8 text-center text-slate-500">Loading the board…</p>
+        )
       ) : count === 0 ? (
         <p className="py-8 text-center text-slate-500">
           No guesses yet. Be the first! <span aria-hidden>🎉</span>

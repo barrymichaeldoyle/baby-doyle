@@ -43,6 +43,9 @@ export function PredictionForm({ initialToken = "" }: { initialToken?: string })
   const [time, setTime] = useState("12:00");
 
   const [foundExisting, setFoundExisting] = useState(false);
+  // Set when we gave up waiting for the backend (slow/blocked connection) and
+  // let the guest through anyway, so we can show a gentle heads-up.
+  const [connectionSlow, setConnectionSlow] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [confirmed, setConfirmed] = useState<{ name: string; guessedAt: number } | null>(null);
@@ -95,6 +98,23 @@ export function PredictionForm({ initialToken = "" }: { initialToken?: string })
     setStep("details");
   }, [looking, existing]);
 
+  // Escape hatch: the lookup runs over Convex's WebSocket. On a slow or blocked
+  // connection (some ISPs/proxies interfere with WebSockets) the query can hang
+  // forever, which would trap the guest on "Checking…" with no way forward. If
+  // it hasn't resolved in a few seconds, give up and let them through as a new
+  // guest. Submitting upserts by email, so a returning guest simply re-enters
+  // their guess and nothing is lost.
+  useEffect(() => {
+    if (!looking) return;
+    const id = setTimeout(() => {
+      setFoundExisting(false);
+      setConnectionSlow(true);
+      setLooking(false);
+      setStep("details");
+    }, 7000);
+    return () => clearTimeout(id);
+  }, [looking]);
+
   // Focus management: land on the new step / the confirmation.
   const detailsRef = useRef<HTMLDivElement>(null);
   const confirmRef = useRef<HTMLParagraphElement>(null);
@@ -109,6 +129,7 @@ export function PredictionForm({ initialToken = "" }: { initialToken?: string })
   function onContinue(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    setConnectionSlow(false);
     const clean = email.trim().toLowerCase();
     if (!clean) return setError("Please enter your email.");
     if (!EMAIL_RE.test(clean)) return setError("Please enter a valid email address.");
@@ -147,11 +168,24 @@ export function PredictionForm({ initialToken = "" }: { initialToken?: string })
 
     setSubmitting(true);
     try {
-      await submit({ name: cleanName, email, guessedAt });
+      // Race the mutation against a timeout so a dropped WebSocket can't leave
+      // the guest stuck on "Saving…" indefinitely. Convex queues and retries
+      // the mutation, and the save is an idempotent upsert by email, so a retry
+      // after a real timeout is safe.
+      await Promise.race([
+        submit({ name: cleanName, email, guessedAt }),
+        new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error("__timeout__")), 12000),
+        ),
+      ]);
       setConfirmed({ name: cleanName, guessedAt });
       void burstConfetti(800); // celebrate every guess, not just the winners
     } catch (err) {
-      setError(humanizeError(err));
+      setError(
+        err instanceof Error && err.message === "__timeout__"
+          ? "We couldn't reach the server. Check your connection and tap Submit again."
+          : humanizeError(err),
+      );
     } finally {
       setSubmitting(false);
     }
@@ -275,6 +309,15 @@ export function PredictionForm({ initialToken = "" }: { initialToken?: string })
               >
                 Welcome back! We loaded your guess. Change it below and save again{" "}
                 <span aria-hidden>💙</span>
+              </p>
+            )}
+            {connectionSlow && (
+              <p
+                className="mb-4 rounded-2xl bg-amber-50 px-4 py-2 text-sm font-semibold text-amber-700"
+                aria-live="polite"
+              >
+                Your connection seems slow, so we skipped checking for a previous guess. You can
+                still enter one below <span aria-hidden>💙</span>
               </p>
             )}
           </div>
