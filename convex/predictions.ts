@@ -1,4 +1,4 @@
-import { mutation, query } from "./_generated/server";
+import { internalMutation, internalQuery, mutation, query } from "./_generated/server";
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import { LOCK_TIME, MIN_GUESS, MAX_GUESS } from "./constants";
@@ -172,5 +172,33 @@ export const getMyPrediction = query({
       email,
       guessedAt: existing.guessedAt,
     };
+  },
+});
+
+/**
+ * Every guess with its email and token, for the one-off birth announcement
+ * bulk send (convex/emails.ts). Internal only: unlike getPredictions, this
+ * intentionally exposes emails, so it must never be reachable from the client.
+ */
+export const listForBirthAnnouncement = internalQuery({
+  args: {},
+  handler: async (ctx) => {
+    const all = await ctx.db.query("predictions").collect();
+    return all.map((p) => ({
+      id: p._id,
+      name: p.name,
+      email: p.email,
+      guessedAt: p.guessedAt,
+      token: p.token,
+      birthEmailSentAt: p.birthEmailSentAt,
+    }));
+  },
+});
+
+/** Marks a guess as having received the birth announcement, so a re-run never double-sends. */
+export const markBirthEmailSent = internalMutation({
+  args: { id: v.id("predictions") },
+  handler: async (ctx, args) => {
+    await ctx.db.patch(args.id, { birthEmailSentAt: Date.now() });
   },
 });
