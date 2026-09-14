@@ -143,6 +143,7 @@ export const getByToken = query({
 
     if (!existing) return null;
     return {
+      id: existing._id,
       name: existing.name,
       email: existing.email,
       guessedAt: existing.guessedAt,

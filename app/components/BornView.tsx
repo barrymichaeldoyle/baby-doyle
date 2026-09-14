@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import type { BirthInfo } from "@/src/config";
 import { burstConfetti } from "../lib/confetti";
+import { BirthStats } from "./BirthStats";
 import { Leaderboard } from "./Leaderboard";
 
 // Everyone who visits after the birth gets confetti, once per device for this
@@ -17,12 +18,13 @@ function useConfettiOnce(key: string) {
   }, [key]);
 }
 
-export function BornView({ birth }: { birth: BirthInfo }) {
+export function BornView({ birth, viewerToken }: { birth: BirthInfo; viewerToken: string }) {
   useConfettiOnce(String(birth.actualBirthAt));
 
   return (
     <div className="flex flex-col gap-6">
-      <Leaderboard actualBirthAt={birth.actualBirthAt} />
+      <BirthStats birth={birth} />
+      <Leaderboard actualBirthAt={birth.actualBirthAt} viewerToken={viewerToken} />
     </div>
   );
 }

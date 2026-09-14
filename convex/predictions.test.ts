@@ -135,6 +135,8 @@ describe("getMyPrediction", () => {
 describe("getByToken", () => {
   test("resolves a guess (with email) from its capability token", async () => {
     const t = setup();
+    vi.useFakeTimers();
+    vi.setSystemTime(Date.parse("2026-08-01T00:00:00Z")); // well before the 19 Aug lock
     await t.mutation(api.predictions.submitPrediction, {
       name: "Aunt Sue",
       email: "sue@example.com",
@@ -154,6 +156,11 @@ describe("getByToken", () => {
       email: "sue@example.com",
       guessedAt: GUESS,
     });
+
+    // The leaderboard highlights the viewer's row by matching this id against
+    // getPredictions' id, so the two must agree.
+    const all = await t.query(api.predictions.getPredictions, {});
+    expect(found?.id).toBe(all[0].id);
   });
 
   test("returns null for an unknown or blank token", async () => {

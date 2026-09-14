@@ -78,6 +78,26 @@ export function formatSastDate(ms: number): string {
 }
 
 /**
+ * Full SA-style date and time for one-off announcements, e.g.
+ * "Sunday, 13 September 2026 at 18:52". Day-month-year order, 24-hour clock.
+ */
+export function formatSastFull(ms: number): string {
+  const dtf = new Intl.DateTimeFormat("en-ZA", {
+    timeZone: SAST_TZ,
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
+  const parts = Object.fromEntries(dtf.formatToParts(ms).map((p) => [p.type, p.value]));
+  const hour = parts.hour === "24" ? "00" : parts.hour;
+  return `${parts.weekday}, ${parts.day} ${parts.month} ${parts.year} at ${hour}:${parts.minute}`;
+}
+
+/**
  * Signed-magnitude, human-readable difference, e.g. "2 days, 3 hrs, 14 min off"
  * or "Spot on!" for an exact match. Always uses the absolute value.
  */

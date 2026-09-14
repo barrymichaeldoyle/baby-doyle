@@ -1,6 +1,6 @@
 import { Countdown } from "./Countdown";
 import { HeroPhoto } from "./HeroPhoto";
-import { formatSast } from "../lib/time";
+import { formatSastFull } from "../lib/time";
 
 type HeroProps = {
   dueDate: string;
@@ -24,9 +24,9 @@ export function Hero({ dueDate, photoSrc, babyName, bornAt }: HeroProps) {
           <p className="text-lg font-semibold text-baby-600">He&apos;s here! Meet…</p>
           <HeroPhoto src={photoSrc} alt={babyName} fallbackEmoji="👶" />
           <p className="text-3xl font-extrabold text-slate-800">
-            {babyName} <span aria-hidden>🎉</span>
+            <span aria-hidden>🎉</span> {babyName} <span aria-hidden>🎉</span>
           </p>
-          <p className="text-sm font-medium text-slate-500">Born {formatSast(bornAt)}</p>
+          <p className="text-sm font-medium text-slate-500">Born {formatSastFull(bornAt)}</p>
         </>
       ) : (
         <>

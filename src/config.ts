@@ -18,6 +18,9 @@ export type BirthInfo = {
   babyName: string;
   /** Static asset in /public, e.g. "/baby.jpg". */
   photoSrc: string;
+  weightKg: number;
+  lengthCm: number;
+  headCm: number;
 };
 
 /** SA banking details for the footer "Donate" button. Set to null to hide it. */
@@ -56,7 +59,16 @@ export const config = {
    *     photoSrc: "/baby.jpg",
    *   },
    */
-  birth: null as BirthInfo | null,
+  birth: {
+    actualBirthAt: Date.parse("2026-09-13T18:52:00+02:00"),
+    babyName: "Owen Thomas Doyle",
+    // Photo not added to /public yet — HeroPhoto falls back to an emoji
+    // until this file exists.
+    photoSrc: "/owen.jpg",
+    weightKg: 3.365,
+    lengthCm: 54,
+    headCm: 36,
+  } as BirthInfo,
 
   /** Optional "chip in" details shown via the footer Donate button. */
   donate: {

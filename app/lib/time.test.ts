@@ -4,6 +4,7 @@ import {
   formatDiff,
   formatSast,
   formatSastDate,
+  formatSastFull,
   sastDayKey,
   sastInputToUtcMs,
   utcMsToInputs,
@@ -45,6 +46,12 @@ describe("formatSast / formatSastDate", () => {
   test("formats a SAST timestamp for display", () => {
     expect(formatSast(SEP12_1435_SAST)).toBe("Sat 12 Sep, 14:35");
     expect(formatSastDate(SEP12_1435_SAST)).toBe("Sat 12 Sep");
+  });
+});
+
+describe("formatSastFull", () => {
+  test("formats a full SA-style date and time", () => {
+    expect(formatSastFull(SEP12_1435_SAST)).toBe("Saturday, 12 September 2026 at 14:35");
   });
 });
 

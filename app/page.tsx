@@ -29,7 +29,7 @@ export default async function Home({
       />
 
       {birth ? (
-        <BornView birth={birth} />
+        <BornView birth={birth} viewerToken={initialToken} />
       ) : (
         <PredictionApp
           lockTime={config.lockTime}
@@ -40,7 +40,11 @@ export default async function Home({
 
       <footer className="flex flex-col items-center gap-3 pb-4 text-center">
         <Donate />
-        <p className="text-xs text-slate-500">Can&apos;t wait to meet you, little Doylie 💙</p>
+        <p className="text-xs text-slate-500">
+          {birth
+            ? "Thanks for guessing along with us 💙"
+            : "Can't wait to meet you, little Doylie 💙"}
+        </p>
       </footer>
     </main>
   );
